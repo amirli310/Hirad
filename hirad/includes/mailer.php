@@ -17,7 +17,7 @@ function sendOrderAdminEmail(array $order): void
     }
 
     $subject = 'سفارش جدید کارت دعوت هیراد - ' . $order['tracking_code'];
-    $body = implode("\n", [
+    $bodyLines = [
         'سفارش جدیدی در گالری کارت دعوت عروسی هیراد ثبت شد:',
         'کد سفارش: ' . $order['tracking_code'],
         'نام کارت: ' . $order['product_name'],
@@ -31,7 +31,18 @@ function sendOrderAdminEmail(array $order): void
         'مکان مجلس: ' . $order['venue'],
         'تاریخ مجلس: ' . $order['event_date'],
         'ساعت مجلس: ' . $order['event_time'],
-    ]);
+    ];
+    if (!empty($order['no_children'])) {
+        $bodyLines[] = 'گزینه اضافی: ورود کودکان ممنوع';
+    }
+    if (!empty($order['rsvp_notice'])) {
+        $rsvpLine = 'گزینه اضافی: میهمان در صورت امکان نداشتن حضور، تا ۳ روز قبل از مراسم اطلاع دهد';
+        if (!empty($order['rsvp_phone'])) {
+            $rsvpLine .= ' (شماره چاپ روی کارت: ' . $order['rsvp_phone'] . ')';
+        }
+        $bodyLines[] = $rsvpLine;
+    }
+    $body = implode("\n", $bodyLines);
 
     $phpmailerLoaded = false;
     if (file_exists(__DIR__ . '/../vendor/autoload.php')) {

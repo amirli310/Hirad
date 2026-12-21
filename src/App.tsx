@@ -10,15 +10,49 @@ import {
   NotFoundView,
   TrackingView,
 } from './components/CustomerViews.tsx';
+import { ArticlesView } from './components/ArticlesView.tsx';
+import { FloatingChatButton } from './components/FloatingChatButton.tsx';
 import { Footer } from './components/Footer.tsx';
 import { GalleryView } from './components/GalleryView.tsx';
 import { Header } from './components/Header.tsx';
 import { OrderView } from './components/OrderView.tsx';
 import { ProductCard } from './components/ProductCard.tsx';
 import { ProductModal } from './components/ProductModal.tsx';
-import type { AppRoute, CategoryItem, Product, SiteSettings } from './types.ts';
+import { TermsView } from './components/TermsView.tsx';
+import type {
+  AppRoute,
+  CategoryItem,
+  CustomerAuthState,
+  Order,
+  Product,
+  SiteSettings,
+} from './types.ts';
 import { formatPersianNumber } from './utils/format.ts';
 import demoData from './demo-data.json';
+
+const LIKED_STORAGE_KEY = 'hirad_liked_ids';
+
+function readGuestLikedIds(): number[] {
+  try {
+    const raw = window.localStorage.getItem(LIKED_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(parsed.map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0))
+    ).slice(0, 200);
+  } catch {
+    return [];
+  }
+}
+
+function writeGuestLikedIds(ids: number[]) {
+  try {
+    window.localStorage.setItem(LIKED_STORAGE_KEY, JSON.stringify(ids.slice(0, 200)));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 interface ToastMessage {
   id: number;
@@ -39,6 +73,13 @@ export default function App() {
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [orderProduct, setOrderProduct] = useState<Product | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [likedIds, setLikedIds] = useState<number[]>(() => readGuestLikedIds());
+  const [customerAuth, setCustomerAuth] = useState<CustomerAuthState>({
+    authenticated: false,
+    customer: null,
+    orders: [],
+    favoriteProductIds: [],
+  });
 
   const showToast = useCallback((type: 'success' | 'error', text: string) => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -61,6 +102,153 @@ export default function App() {
     void loadStorefrontData();
   }, [loadStorefrontData]);
 
+  // Restore customer auto-login session & sync any guest likes
+  useEffect(() => {
+    let active = true;
+    const guestIds = readGuestLikedIds();
+    (async () => {
+      try {
+        const res = await fetch('/api/customer/me', { credentials: 'include' });
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as {
+          authenticated?: boolean;
+          customer?: { phone: string; primaryName: string; totalOrders?: number };
+          orders?: Order[];
+          favoriteProductIds?: number[];
+        };
+        if (!data.authenticated || !data.customer) return;
+        let serverFavs = Array.isArray(data.favoriteProductIds) ? data.favoriteProductIds : [];
+        const hasUnsyncedGuest = guestIds.some((id) => !serverFavs.includes(id));
+        if (hasUnsyncedGuest) {
+          const syncRes = await fetch('/api/customer/favorites/sync', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productIds: guestIds }),
+          });
+          if (syncRes.ok) {
+            const syncData = (await syncRes.json()) as { favoriteProductIds?: number[] };
+            if (Array.isArray(syncData.favoriteProductIds)) {
+              serverFavs = syncData.favoriteProductIds;
+            }
+          }
+        }
+        if (!active) return;
+        setLikedIds(serverFavs);
+        writeGuestLikedIds(serverFavs);
+        setCustomerAuth({
+          authenticated: true,
+          customer: data.customer,
+          orders: Array.isArray(data.orders) ? data.orders : [],
+          favoriteProductIds: serverFavs,
+        });
+      } catch {
+        // leave as guest
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleLike = useCallback(
+    async (productId: number) => {
+      let added = false;
+      setLikedIds((prev) => {
+        const exists = prev.includes(productId);
+        added = !exists;
+        const next = exists ? prev.filter((id) => id !== productId) : [productId, ...prev];
+        writeGuestLikedIds(next);
+        return next;
+      });
+      if (customerAuth.authenticated) {
+        try {
+          const res = await fetch('/api/customer/favorites/toggle', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId }),
+          });
+          if (res.ok) {
+            const data = (await res.json()) as { favoriteProductIds?: number[] };
+            if (Array.isArray(data.favoriteProductIds)) {
+              setLikedIds(data.favoriteProductIds);
+              writeGuestLikedIds(data.favoriteProductIds);
+              setCustomerAuth((prev) => ({
+                ...prev,
+                favoriteProductIds: data.favoriteProductIds ?? prev.favoriteProductIds,
+              }));
+            }
+          }
+        } catch {
+          // keep local state
+        }
+      }
+      showToast('success', added ? 'کارت به فهرست پسندیده‌های شما اضافه شد.' : 'کارت از پسندیده‌ها حذف شد.');
+    },
+    [customerAuth.authenticated, showToast]
+  );
+
+  const handleCustomerAuthChange = useCallback((next: CustomerAuthState) => {
+    setCustomerAuth(next);
+    if (next.authenticated && Array.isArray(next.favoriteProductIds)) {
+      setLikedIds(next.favoriteProductIds);
+      writeGuestLikedIds(next.favoriteProductIds);
+    }
+  }, []);
+
+  const handleOrderSuccess = useCallback(
+    (payload: {
+      order: Order;
+      customer?: { phone: string; primaryName: string };
+      favoriteProductIds?: number[];
+    }) => {
+      const nextFavs = Array.isArray(payload.favoriteProductIds)
+        ? payload.favoriteProductIds
+        : likedIds;
+      setLikedIds(nextFavs);
+      writeGuestLikedIds(nextFavs);
+      setCustomerAuth((prev) => ({
+        authenticated: true,
+        customer: payload.customer ?? {
+          phone: payload.order.customerPhone,
+          primaryName: `${payload.order.groomName} و ${payload.order.brideName}`,
+        },
+        orders:
+          prev.authenticated && prev.customer?.phone === payload.order.customerPhone
+            ? [payload.order, ...prev.orders.filter((o) => o.id !== payload.order.id)]
+            : [payload.order],
+        favoriteProductIds: nextFavs,
+      }));
+      // Refresh full order list silently for returning customer who already had earlier orders
+      void (async () => {
+        try {
+          const res = await fetch('/api/customer/me', { credentials: 'include' });
+          if (!res.ok) return;
+          const data = (await res.json()) as {
+            authenticated?: boolean;
+            customer?: { phone: string; primaryName: string; totalOrders?: number };
+            orders?: Order[];
+            favoriteProductIds?: number[];
+          };
+          if (data.authenticated && data.customer) {
+            setCustomerAuth({
+              authenticated: true,
+              customer: data.customer,
+              orders: Array.isArray(data.orders) ? data.orders : [payload.order],
+              favoriteProductIds: Array.isArray(data.favoriteProductIds)
+                ? data.favoriteProductIds
+                : nextFavs,
+            });
+          }
+        } catch {
+          // ignore
+        }
+      })();
+    },
+    [likedIds]
+  );
+
   // Simple hash-based route sync
   useEffect(() => {
     const syncFromHash = () => {
@@ -78,6 +266,8 @@ export default function App() {
         'tracking',
         'about',
         'contact',
+        'articles',
+        'terms',
         'admin',
       ];
       if (validRoutes.includes(raw as AppRoute)) {
@@ -230,7 +420,13 @@ export default function App() {
                   ) : (
                     <div className="mt-9 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
                       {(newestProducts.length > 0 ? newestProducts : products.slice(0, 3)).map((p) => (
-                        <ProductCard key={p.id} product={p} onSelect={setModalProduct} />
+                        <ProductCard
+                          key={p.id}
+                          product={p}
+                          onSelect={setModalProduct}
+                          isLiked={likedIds.includes(p.id)}
+                          onToggleLike={handleToggleLike}
+                        />
                       ))}
                     </div>
                   )}
@@ -318,7 +514,13 @@ export default function App() {
 
                   <div className="mt-9 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
                     {(featuredProducts.length > 0 ? featuredProducts : products.slice(0, 3)).map((p) => (
-                      <ProductCard key={p.id} product={p} onSelect={setModalProduct} />
+                      <ProductCard
+                        key={p.id}
+                        product={p}
+                        onSelect={setModalProduct}
+                        isLiked={likedIds.includes(p.id)}
+                        onToggleLike={handleToggleLike}
+                      />
                     ))}
                   </div>
                 </section>
@@ -362,6 +564,8 @@ export default function App() {
                 initialShape={galleryShapeFilter}
                 initialMaterial={galleryMaterialFilter}
                 onSelectProduct={setModalProduct}
+                likedIds={likedIds}
+                onToggleLike={handleToggleLike}
               />
             )}
 
@@ -375,16 +579,37 @@ export default function App() {
             )}
 
             {route === 'order' && (
-              <OrderView product={orderProduct} onNavigate={navigate} onToast={showToast} />
+              <OrderView
+                product={orderProduct}
+                onNavigate={navigate}
+                onToast={showToast}
+                likedIds={likedIds}
+                onOrderSuccess={handleOrderSuccess}
+              />
             )}
 
-            {route === 'my-orders' && <MyOrdersView onNavigate={navigate} />}
+            {route === 'my-orders' && (
+              <MyOrdersView
+                onNavigate={navigate}
+                products={products}
+                likedIds={likedIds}
+                onToggleLike={handleToggleLike}
+                onSelectProduct={setModalProduct}
+                customerAuth={customerAuth}
+                onCustomerAuthChange={handleCustomerAuthChange}
+                onToast={showToast}
+              />
+            )}
 
             {route === 'tracking' && <TrackingView />}
 
             {route === 'about' && <AboutView settings={settings} onNavigate={navigate} />}
 
             {route === 'contact' && <ContactView settings={settings} onToast={showToast} />}
+
+            {route === 'articles' && <ArticlesView onNavigate={navigate} />}
+
+            {route === 'terms' && <TermsView onNavigate={navigate} />}
 
             {route === 'admin' && (
               <AdminPanel onDataUpdated={loadStorefrontData} onToast={showToast} />
@@ -397,14 +622,18 @@ export default function App() {
 
       <Footer settings={settings} onNavigate={navigate} />
 
+      <FloatingChatButton settings={settings} />
+
       <ProductModal
         product={modalProduct}
         onClose={() => setModalProduct(null)}
         onOrder={handleStartOrder}
+        isLiked={modalProduct ? likedIds.includes(modalProduct.id) : false}
+        onToggleLike={handleToggleLike}
       />
 
       {/* Toast Notifications */}
-      <div className="no-print fixed bottom-5 left-5 z-50 flex flex-col gap-2.5">
+      <div className="no-print fixed bottom-24 left-5 z-50 flex flex-col gap-2.5">
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div

@@ -15,13 +15,24 @@ function sendOrderAdminSms(array $order): void
         return;
     }
 
-    $message = implode("\n", [
+    $extraParts = [];
+    if (!empty($order['no_children'])) {
+        $extraParts[] = 'ورود کودکان ممنوع';
+    }
+    if (!empty($order['rsvp_notice'])) {
+        $extraParts[] = 'اطلاع عدم حضور تا ۳ روز قبل' . (!empty($order['rsvp_phone']) ? ': ' . $order['rsvp_phone'] : '');
+    }
+    $messageLines = [
         'سفارش جدید - گالری هیراد',
         'کد پیگیری: ' . $order['tracking_code'],
         'نام کارت: ' . $order['product_name'],
         'تعداد: ' . toPersianDigits($order['quantity']) . ' عدد',
         'تلفن مشتری: ' . $order['customer_phone'],
-    ]);
+    ];
+    if (!empty($extraParts)) {
+        $messageLines[] = 'گزینه‌ها: ' . implode(' | ', $extraParts);
+    }
+    $message = implode("\n", $messageLines);
 
     try {
         $ch = curl_init();

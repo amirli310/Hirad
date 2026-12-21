@@ -1,6 +1,15 @@
-import { Check, Clock, Mail, MapPin, Phone, Search, Send } from 'lucide-react';
+import { Check, Clock, Heart, LogOut, Mail, MapPin, Phone, Search, Send } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import type { AppRoute, CategoryItem, Order, OrderStatus, Product, SiteSettings } from '../types.ts';
+import type {
+  AppRoute,
+  CategoryItem,
+  CustomerAuthState,
+  Order,
+  OrderStatus,
+  Product,
+  SiteSettings,
+} from '../types.ts';
+import { ProductCard } from './ProductCard.tsx';
 import {
   ORDER_STATUS_LABELS,
   ORDER_STATUS_STYLES,
@@ -114,12 +123,32 @@ export function CategoriesView({
   );
 }
 
-export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void }) {
+interface MyOrdersViewProps {
+  onNavigate: (r: AppRoute) => void;
+  products: Product[];
+  likedIds: number[];
+  onToggleLike: (productId: number) => void;
+  onSelectProduct: (product: Product) => void;
+  customerAuth: CustomerAuthState;
+  onCustomerAuthChange: (next: CustomerAuthState) => void;
+  onToast: (type: 'success' | 'error', text: string) => void;
+}
+
+export function MyOrdersView({
+  onNavigate,
+  products,
+  likedIds,
+  onToggleLike,
+  onSelectProduct,
+  customerAuth,
+  onCustomerAuthChange,
+  onToast,
+}: MyOrdersViewProps) {
   const [phone, setPhone] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [loading, setLoading] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState('');
-  const [orders, setOrders] = useState<Order[] | null>(null);
 
   const handleLookup = async (e: FormEvent) => {
     e.preventDefault();
@@ -128,79 +157,134 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
     try {
       const res = await fetch('/api/my-orders', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phone: normalizeDigits(phone),
           verificationCode: normalizeDigits(verificationCode),
+          favoriteProductIds: likedIds,
         }),
       });
-      const data = (await res.json()) as { orders?: Order[]; error?: string };
+      const data = (await res.json()) as {
+        customer?: { phone: string; primaryName: string; totalOrders?: number };
+        orders?: Order[];
+        favoriteProductIds?: number[];
+        error?: string;
+      };
       if (!res.ok || !data.orders) {
         throw new Error(data.error || 'اطلاعات وارد شده یافت نشد.');
       }
-      setOrders(data.orders);
+      onCustomerAuthChange({
+        authenticated: true,
+        customer: data.customer ?? { phone: normalizeDigits(phone), primaryName: '' },
+        orders: data.orders,
+        favoriteProductIds: Array.isArray(data.favoriteProductIds) ? data.favoriteProductIds : likedIds,
+      });
+      onToast('success', 'حساب کاربری شما با موفقیت بازیابی شد.');
     } catch (err) {
-      setOrders(null);
       setError(err instanceof Error ? err.message : 'خطا در بازیابی سفارش‌ها');
     } finally {
       setLoading(false);
     }
   };
 
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await fetch('/api/customer/logout', { method: 'POST', credentials: 'include' });
+      onCustomerAuthChange({
+        authenticated: false,
+        customer: null,
+        orders: [],
+        favoriteProductIds: likedIds,
+      });
+      onToast('success', 'از حساب کاربری خود خارج شدید.');
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
+  const likedProducts = products.filter((p) => likedIds.includes(p.id));
+  const orders = customerAuth.authenticated ? customerAuth.orders : null;
+
   return (
     <section className="mx-auto max-w-[1100px] px-5 py-12 lg:px-8">
       <div className="rounded-3xl border border-[#E8DCC8]/90 bg-[#FFFCF6] p-6 hirad-card-shadow md:p-9">
-        <h1 className="text-2xl font-extrabold text-[#3B2E23]">سفارش‌های من</h1>
-        <p className="mt-2 text-xs leading-6 text-[#6D5844]">
-          برای مشاهده سوابق سفارش‌های خود، شماره تلفن همراه و یکی از کدهای پیگیری دریافتی خود را وارد کنید.
-        </p>
-
-        <form onSubmit={handleLookup} className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <label htmlFor="my-phone" className="block text-xs font-semibold text-[#3B2E23]">
-              شماره تلفن همراه
-            </label>
-            <input
-              id="my-phone"
-              type="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-              className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums"
-            />
-          </div>
-
-          <div className="md:col-span-5">
-            <label htmlFor="my-code" className="block text-xs font-semibold text-[#3B2E23]">
-              کد پیگیری (جهت تأیید هویت)
-            </label>
-            <input
-              id="my-code"
-              type="text"
-              required
-              value={verificationCode}
-              onChange={(e) => setVerificationCode(e.target.value)}
-              placeholder="مثلاً HRD-482190"
-              className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums"
-            />
-          </div>
-
-          <div className="flex items-end md:col-span-2">
+        {customerAuth.authenticated && customerAuth.customer ? (
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-xs font-semibold text-[#B89B62]">ورود خودکار فعال است</p>
+              <h1 className="mt-1 text-2xl font-extrabold text-[#3B2E23]">سفارش‌های من</h1>
+              <p className="mt-2 text-xs leading-6 text-[#6D5844] tabular-nums">
+                شماره ثبت‌شده: <strong className="text-[#3B2E23]">{toPersianDigits(customerAuth.customer.phone)}</strong>
+                {customerAuth.customer.primaryName ? ` · ${customerAuth.customer.primaryName}` : ''}
+              </p>
+            </div>
             <button
-              type="submit"
-              disabled={loading}
-              className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#B89B62] px-4 text-xs font-semibold text-white shadow-[0_10px_24px_-10px_rgba(184,155,98,0.65)] hover:bg-[#a38751] disabled:opacity-60"
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#3B2E23] transition-colors hover:border-[#8E3E3B]/40 hover:text-[#8E3E3B] disabled:opacity-60"
             >
-              {loading ? 'در حال بررسی...' : 'مشاهده سوابق'}
+              <LogOut className="h-4 w-4" />
+              <span>{loggingOut ? 'در حال خروج...' : 'خروج از حساب'}</span>
             </button>
           </div>
-        </form>
+        ) : (
+          <>
+            <h1 className="text-2xl font-extrabold text-[#3B2E23]">سفارش‌های من</h1>
+            <p className="mt-2 text-xs leading-6 text-[#6D5844]">
+              پس از ثبت اولین سفارش، این دستگاه به‌صورت خودکار وارد حساب شما می‌شود. برای مشاهده سفارش‌ها روی دستگاه جدید، جهت حفظ حریم خصوصی مراسم شما، شماره تلفن همراه و یکی از کدهای پیگیری دریافتی را وارد کنید.
+            </p>
 
-        {error && (
-          <div className="mt-4 rounded-xl border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs text-[#8E3E3B]">
-            {error}
-          </div>
+            <form onSubmit={handleLookup} className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-12">
+              <div className="md:col-span-5">
+                <label htmlFor="my-phone" className="block text-xs font-semibold text-[#3B2E23]">
+                  شماره تلفن همراه
+                </label>
+                <input
+                  id="my-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums"
+                />
+              </div>
+
+              <div className="md:col-span-5">
+                <label htmlFor="my-code" className="block text-xs font-semibold text-[#3B2E23]">
+                  کد پیگیری (جهت تأیید هویت)
+                </label>
+                <input
+                  id="my-code"
+                  type="text"
+                  required
+                  value={verificationCode}
+                  onChange={(e) => setVerificationCode(e.target.value)}
+                  placeholder="مثلاً HRD-482190"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums"
+                />
+              </div>
+
+              <div className="flex items-end md:col-span-2">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#B89B62] px-4 text-xs font-semibold text-white shadow-[0_10px_24px_-10px_rgba(184,155,98,0.65)] hover:bg-[#a38751] disabled:opacity-60"
+                >
+                  {loading ? 'در حال بررسی...' : 'مشاهده سوابق'}
+                </button>
+              </div>
+            </form>
+
+            {error && (
+              <div className="mt-4 rounded-xl border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs text-[#8E3E3B]">
+                {error}
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -259,6 +343,21 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
                     </span>
                   </div>
                 </div>
+                {(ord.noChildren || ord.rsvpNotice) && (
+                  <div className="mt-4 flex flex-wrap gap-2 border-t border-[#E8DCC8]/70 pt-3">
+                    {ord.noChildren && (
+                      <span className="rounded-lg border border-[#E8DCC8] bg-[#F8F3E9] px-2.5 py-1 text-[11px] font-semibold text-[#3B2E23]">
+                        ورود کودکان ممنوع
+                      </span>
+                    )}
+                    {ord.rsvpNotice && (
+                      <span className="rounded-lg border border-[#E8DCC8] bg-[#F8F3E9] px-2.5 py-1 text-[11px] font-semibold text-[#3B2E23] tabular-nums">
+                        اطلاع‌رسانی عدم حضور تا ۳ روز قبل
+                        {ord.rsvpPhone ? ` (${toPersianDigits(ord.rsvpPhone)})` : ''}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -274,6 +373,51 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
           </div>
         </div>
       )}
+
+      {/* Liked Cards Section */}
+      <div className="mt-10 rounded-3xl border border-[#E8DCC8]/90 bg-[#FFFCF6] p-6 hirad-card-shadow md:p-9">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCC8]/75 pb-4">
+          <div className="flex items-center gap-2.5">
+            <Heart className="h-5 w-5 fill-[#8E3E3B] text-[#8E3E3B]" />
+            <h2 className="text-lg font-extrabold text-[#3B2E23]">
+              کارت‌های پسندیده‌شده من ({formatPersianNumber(likedProducts.length)})
+            </h2>
+          </div>
+          {!customerAuth.authenticated && (
+            <p className="text-[11px] text-[#6D5844]">
+              با ثبت اولین سفارش، کارت‌های پسندیده‌شده به‌صورت خودکار روی شماره شما ذخیره می‌شوند.
+            </p>
+          )}
+        </div>
+
+        {likedProducts.length === 0 ? (
+          <div className="py-10 text-center">
+            <p className="text-sm font-semibold text-[#3B2E23]">هنوز کارتی نپسندیده‌اید</p>
+            <p className="mt-2 text-xs text-[#6D5844]">
+              در گالری کارت‌ها روی آیکون قلب بزنید تا مدل‌های محبوب خود را اینجا نگه دارید.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('gallery')}
+              className="mt-5 inline-flex min-h-[42px] items-center rounded-xl bg-[#B89B62] px-5 text-xs font-semibold text-white hover:bg-[#a38751]"
+            >
+              رفتن به گالری کارت‌ها
+            </button>
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+            {likedProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onSelect={onSelectProduct}
+                isLiked={true}
+                onToggleLike={onToggleLike}
+              />
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -442,6 +586,24 @@ export function TrackingView() {
                 {toPersianDigits(order.eventDate)} ساعت {toPersianDigits(order.eventTime)} · {order.venue}
               </dd>
             </div>
+            {(order.noChildren || order.rsvpNotice) && (
+              <div className="sm:col-span-2 border-t border-[#E8DCC8]/70 pt-3">
+                <dt className="text-[#6D5844]">گزینه‌های اضافی چاپ روی کارت</dt>
+                <dd className="mt-1.5 flex flex-wrap gap-2">
+                  {order.noChildren && (
+                    <span className="rounded-lg border border-[#E8DCC8] bg-[#F8F3E9] px-2.5 py-1 text-[11px] font-semibold text-[#3B2E23]">
+                      ورود کودکان ممنوع
+                    </span>
+                  )}
+                  {order.rsvpNotice && (
+                    <span className="rounded-lg border border-[#E8DCC8] bg-[#F8F3E9] px-2.5 py-1 text-[11px] font-semibold text-[#3B2E23] tabular-nums">
+                      اطلاع‌رسانی عدم حضور تا ۳ روز قبل
+                      {order.rsvpPhone ? ` (${toPersianDigits(order.rsvpPhone)})` : ''}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            )}
           </dl>
         </div>
       )}

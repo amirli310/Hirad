@@ -55,6 +55,9 @@ export interface Order {
   eventDate: string;
   eventTime: string;
   notes?: string;
+  noChildren?: boolean;
+  rsvpNotice?: boolean;
+  rsvpPhone?: string;
   status: OrderStatus;
   createdAt: string;
   updatedAt: string;
@@ -68,6 +71,18 @@ export interface Customer {
   orderCount?: number;
   totalEstimatedSpend?: number;
   orders?: Order[];
+  favoriteProductIds?: number[];
+}
+
+export interface CustomerAuthState {
+  authenticated: boolean;
+  customer: {
+    phone: string;
+    primaryName: string;
+    totalOrders?: number;
+  } | null;
+  orders: Order[];
+  favoriteProductIds: number[];
 }
 
 export interface NotificationLog {
@@ -90,6 +105,22 @@ export interface ContactMessage {
   createdAt: string;
 }
 
+export interface Article {
+  id: number;
+  title: string;
+  slug: string;
+  category: string;
+  metaDescription: string;
+  keywords: string;
+  excerpt: string;
+  content: string;
+  coverImage: string;
+  readingMinutes: number;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface SiteSettings {
   siteName: string;
   logoText: string;
@@ -106,6 +137,8 @@ export interface SiteSettings {
   gridColumnsMobile: 1 | 2;
   instagramUrl: string;
   telegramUrl: string;
+  rubikaUrl: string;
+  eitaaUrl: string;
   whatsappNumber: string;
   adminNotifyPhone: string;
   adminNotifyEmail: string;
@@ -118,6 +151,10 @@ export interface SiteSettings {
   smsApiKey: string;
   smsSenderNumber: string;
   smsPatternCode: string;
+  aiBaseUrl: string;
+  aiModel: string;
+  aiApiKey: string;
+  hasAiApiKey?: boolean;
 }
 
 export interface AdminDashboardStats {
@@ -144,5 +181,7 @@ export type AppRoute =
   | 'tracking'
   | 'about'
   | 'contact'
+  | 'articles'
+  | 'terms'
   | 'admin'
   | 'not-found';

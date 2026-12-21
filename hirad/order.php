@@ -4,7 +4,7 @@ require_once __DIR__ . '/includes/functions.php';
 
 $pdo = getPDO();
 $productId = (int)($_GET['product_id'] ?? 0);
-$stmt = $pdo->prepare('SELECT * FROM products WHERE id = ? AND is_active = 1 LIMIT 1');
+$stmt = $pdo->prepare("SELECT * FROM products WHERE id = ? AND is_active = 1 AND stock_status = 'in_stock' AND stock_count > 0 LIMIT 1");
 $stmt->execute([$productId]);
 $product = $stmt->fetch();
 
@@ -58,6 +58,23 @@ require __DIR__ . '/includes/header.php';
             <input type="time" id="ordTime" name="event_time" class="input-field" value="19:30" required>
           </div>
         </div>
+        <fieldset class="order-options-box">
+          <legend>گزینه‌های اضافی برای چاپ روی کارت (اختیاری)</legend>
+          <label class="option-check-card" for="ordNoChildren">
+            <input type="checkbox" id="ordNoChildren" name="no_children" value="1">
+            <span>ورود کودکان ممنوع</span>
+          </label>
+          <div class="option-check-card">
+            <label class="option-check-inline" for="ordRsvpNotice">
+              <input type="checkbox" id="ordRsvpNotice" name="rsvp_notice" value="1">
+              <span>میهمان در صورت امکان نداشتن حضور، تا ۳ روز قبل از مراسم اطلاع دهد</span>
+            </label>
+            <div id="rsvpPhoneWrap" class="rsvp-phone-wrap" hidden>
+              <label for="ordRsvpPhone">شماره تلفنی که روی کارت چاپ شود *</label>
+              <input type="tel" id="ordRsvpPhone" name="rsvp_phone" class="input-field" placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹ یا ۰۲۱۲۲۴۵۸۹۱۰">
+            </div>
+          </div>
+        </fieldset>
         <div>
           <label for="ordNotes">توضیحات تکمیلی</label>
           <textarea id="ordNotes" name="notes" rows="3" class="input-field"></textarea>

@@ -48,6 +48,16 @@ export function Footer({ settings, onNavigate }: FooterProps) {
                 </button>
               </li>
               <li>
+                <button type="button" onClick={() => onNavigate('articles')} className="transition-colors hover:text-[#3B2E23]">
+                  مقالات و راهنمای انتخاب
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate('terms')} className="transition-colors hover:text-[#3B2E23]">
+                  قوانین و شرایط سفارش
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => onNavigate('about')} className="transition-colors hover:text-[#3B2E23]">
                   درباره گالری هیراد
                 </button>

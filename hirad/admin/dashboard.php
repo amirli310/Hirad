@@ -33,6 +33,7 @@ $recentLogs = $pdo->query('SELECT * FROM notification_logs ORDER BY id DESC LIMI
       <nav class="admin-nav">
         <a href="dashboard.php" class="active">داشبورد</a>
         <a href="products.php">محصولات</a>
+        <a href="articles.php">مقالات</a>
         <a href="orders.php">سفارش‌ها</a>
         <a href="customers.php">مشتریان</a>
         <a href="settings.php">تنظیمات</a>

@@ -8,7 +8,7 @@ $pdo = getPDO();
 $id = (int)($_GET['id'] ?? 0);
 
 if ($id > 0) {
-    $stmt = $pdo->prepare('SELECT * FROM products WHERE id = ? AND is_active = 1 LIMIT 1');
+    $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ? AND is_active = 1 AND stock_status = 'in_stock' AND stock_count > 0 LIMIT 1");
     $stmt->execute([$id]);
     $product = $stmt->fetch();
     if (!$product) {
@@ -24,7 +24,7 @@ if ($id > 0) {
     exit;
 }
 
-$stmt = $pdo->query('SELECT * FROM products WHERE is_active = 1 ORDER BY id DESC');
+$stmt = $pdo->query("SELECT * FROM products WHERE is_active = 1 AND stock_status = 'in_stock' AND stock_count > 0 ORDER BY id DESC");
 $rows = $stmt->fetchAll();
 foreach ($rows as &$r) {
     $r['images'] = getProductImages((int)$r['id']);

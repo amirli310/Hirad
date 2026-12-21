@@ -16,6 +16,7 @@ export function Header({ currentRoute, onNavigate, settings }: HeaderProps) {
     { route: 'home', label: 'خانه' },
     { route: 'gallery', label: 'گالری کارت‌ها' },
     { route: 'categories', label: 'دسته‌بندی‌ها' },
+    { route: 'articles', label: 'مقالات' },
     { route: 'my-orders', label: 'سفارش‌های من' },
     { route: 'contact', label: 'تماس با ما' },
   ];

@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Heart } from 'lucide-react';
 import { useState } from 'react';
 import type { Product } from '../types.ts';
 import { formatPersianNumber, formatToman, getStockLabel } from '../utils/format.ts';
@@ -6,35 +6,58 @@ import { formatPersianNumber, formatToman, getStockLabel } from '../utils/format
 interface ProductCardProps {
   product: Product;
   onSelect: (product: Product) => void;
+  isLiked?: boolean;
+  onToggleLike?: (productId: number) => void;
 }
 
-export function ProductCard({ product, onSelect }: ProductCardProps) {
+export function ProductCard({ product, onSelect, isLiked = false, onToggleLike }: ProductCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const primaryImage = product.images[0];
 
   return (
     <article className="hirad-card-container group flex flex-col overflow-hidden rounded-2xl border border-[#E8DCC8]/80 bg-[#FFFFFF] p-2 sm:p-3 hirad-card-shadow transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#B89B62]/60 hover:shadow-[0_24px_48px_-22px_rgba(109,88,68,0.28)]">
-      <button
-        type="button"
-        onClick={() => onSelect(product)}
-        className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F8F3E9] text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B89B62]"
-      >
-        {primaryImage && !imgFailed ? (
-          <img
-            src={primaryImage}
-            alt={product.name}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
-          />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F8F3E9] to-[#E8DCC8] p-4 text-center sm:p-6">
-            <span className="text-xs font-semibold text-[#6D5844] sm:text-sm">{product.name}</span>
-            <span className="mt-1 text-[10px] text-[#6D5844]/80 tabular-nums sm:text-xs">{product.code}</span>
-          </div>
+      <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#F8F3E9]">
+        <button
+          type="button"
+          onClick={() => onSelect(product)}
+          className="block h-full w-full text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B89B62]"
+        >
+          {primaryImage && !imgFailed ? (
+            <img
+              src={primaryImage}
+              alt={product.name}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F8F3E9] to-[#E8DCC8] p-4 text-center sm:p-6">
+              <span className="text-xs font-semibold text-[#6D5844] sm:text-sm">{product.name}</span>
+              <span className="mt-1 text-[10px] text-[#6D5844]/80 tabular-nums sm:text-xs">{product.code}</span>
+            </div>
+          )}
+        </button>
+
+        {onToggleLike && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleLike(product.id);
+            }}
+            aria-label={isLiked ? 'حذف از پسندیده‌ها' : 'پسندیدن کارت'}
+            aria-pressed={isLiked}
+            className={`absolute left-2.5 top-2.5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-150 hover:scale-105 ${
+              isLiked
+                ? 'border-[#8E3E3B]/35 bg-[#FAF0F0]/95 text-[#8E3E3B] shadow-sm'
+                : 'border-[#E8DCC8]/90 bg-[#FFFCF6]/92 text-[#6D5844] hover:border-[#B89B62] hover:text-[#8E3E3B]'
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${isLiked ? 'fill-current' : ''}`} />
+          </button>
         )}
-      </button>
+      </div>
 
       <div className="flex flex-1 flex-col justify-between px-1 pb-1 pt-2.5 sm:px-2.5 sm:pb-2 sm:pt-4">
         <div>

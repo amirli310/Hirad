@@ -48,7 +48,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $uploadDir = realpath(__DIR__ . '/../uploads') ?: (__DIR__ . '/../uploads');
                 $finfo = new finfo(FILEINFO_MIME_TYPE);
                 $allowedMimes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-
                 foreach ($_FILES['images']['tmp_name'] as $idx => $tmpName) {
                     if (!is_uploaded_file($tmpName)) continue;
                     if (($_FILES['images']['size'][$idx] ?? 0) > 5 * 1024 * 1024) continue;
@@ -75,6 +74,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute([$type, $name, $name, 'مجموعه کارت‌های ' . $name]);
                 $message = 'دسته‌بندی جدید اضافه شد.';
             }
+        } elseif ($action === 'batch_upload_by_code') {
+            $replacePrimary = !empty($_POST['replace_primary']);
+            $uploadDir = realpath(__DIR__ . '/../uploads') ?: (__DIR__ . '/../uploads');
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $allowedMimes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            $matched = [];
+            $unmatched = [];
+
+            if (!empty($_FILES['batch_images']['name'][0])) {
+                foreach ($_FILES['batch_images']['tmp_name'] as $idx => $tmpName) {
+                    $origName = (string)($_FILES['batch_images']['name'][$idx] ?? '');
+                    if (!is_uploaded_file($tmpName)) continue;
+                    if (($_FILES['batch_images']['size'][$idx] ?? 0) > 5 * 1024 * 1024) {
+                        $unmatched[] = $origName . ' (حجم بیش از ۵ مگابایت)';
+                        continue;
+                    }
+                    $mime = $finfo->file($tmpName);
+                    if (!isset($allowedMimes[$mime]) || @getimagesize($tmpName) === false) {
+                        $unmatched[] = $origName . ' (فرمت نامعتبر)';
+                        continue;
+                    }
+                    $rawStem = strtoupper(trim(normalizeDigits((string)preg_replace('/\.(jpe?g|png|webp)$/i', '', basename($origName)))));
+                    $extracted = extractCardCodeFromFilename($origName);
+
+                    $find = $pdo->prepare('SELECT id, code FROM products WHERE UPPER(code) = ? OR UPPER(code) = ? LIMIT 1');
+                    $find->execute([$rawStem, $extracted]);
+                    $prod = $find->fetch();
+                    if (!$prod) {
+                        $unmatched[] = $origName;
+                        continue;
+                    }
+
+                    $ext = $allowedMimes[$mime];
+                    $safeCode = (string)preg_replace('/[^A-Za-z0-9_-]/', '', (string)$prod['code']);
+                    $safeName = 'card_' . $safeCode . '_' . time() . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
+                    if (move_uploaded_file($tmpName, $uploadDir . DIRECTORY_SEPARATOR . $safeName)) {
+                        $pid = (int)$prod['id'];
+                        if ($replacePrimary) {
+                            $pdo->prepare('UPDATE product_images SET is_primary = 0 WHERE product_id = ?')->execute([$pid]);
+                        }
+                        $insImg = $pdo->prepare('INSERT INTO product_images (product_id, image_path, is_primary, sort_order) VALUES (?, ?, ?, ?)');
+                        $insImg->execute([$pid, 'uploads/' . $safeName, $replacePrimary ? 1 : 0, $replacePrimary ? 0 : 10]);
+                        $matched[] = $origName . ' ← کد ' . $prod['code'];
+                    }
+                }
+            }
+            if (!empty($matched)) {
+                $message = count($matched) . ' عکس با موفقیت متصل شد: ' . implode('، ', $matched);
+            }
+            if (!empty($unmatched)) {
+                $error = count($unmatched) . ' فایل تطابق نداشت یا آپلود نشد: ' . implode('، ', $unmatched);
+            }
         }
     }
 }
@@ -96,7 +147,7 @@ if (!empty($_GET['edit'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>مدیریت محصولات | گالری هیراد</title>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=7">
 </head>
 <body class="admin-body">
   <header class="admin-header">
@@ -105,6 +156,7 @@ if (!empty($_GET['edit'])) {
       <nav class="admin-nav">
         <a href="dashboard.php">داشبورد</a>
         <a href="products.php" class="active">محصولات</a>
+        <a href="articles.php">مقالات</a>
         <a href="orders.php">سفارش‌ها</a>
         <a href="customers.php">مشتریان</a>
         <a href="settings.php">تنظیمات</a>
@@ -147,9 +199,9 @@ if (!empty($_GET['edit'])) {
           <div>
             <label>وضعیت موجودی</label>
             <select name="stock_status" class="input-field">
-              <option value="in_stock">موجود</option>
-              <option value="made_to_order">تولید سفارشی</option>
-              <option value="out_of_stock">ناموجود</option>
+              <option value="in_stock" <?= ($editProduct['stock_status'] ?? 'in_stock') === 'in_stock' ? 'selected' : '' ?>>موجود</option>
+              <option value="made_to_order" <?= ($editProduct['stock_status'] ?? '') === 'made_to_order' ? 'selected' : '' ?>>تولید سفارشی</option>
+              <option value="out_of_stock" <?= ($editProduct['stock_status'] ?? '') === 'out_of_stock' ? 'selected' : '' ?>>ناموجود</option>
             </select>
           </div>
           <div><label>تعداد موجودی</label><input type="number" name="stock_count" class="input-field" value="<?= e((string)($editProduct['stock_count'] ?? 100)) ?>"></div>
@@ -179,6 +231,20 @@ if (!empty($_GET['edit'])) {
     </div>
 
     <div class="form-panel">
+      <h2>آپلود دسته‌ای عکس بر اساس کد کارت</h2>
+      <p class="muted-text" style="margin-bottom:12px;">نام هر عکس را برابر کد کارت بگذارید (مثلاً <code>1101.jpg</code> یا برای عکس دوم <code>1101-2.webp</code>). پس از انتخاب و آپلود، سیستم هر عکس را به‌صورت خودکار به کارت هم‌کد متصل می‌کند.</p>
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+        <input type="hidden" name="action" value="batch_upload_by_code">
+        <input type="file" name="batch_images[]" multiple accept="image/jpeg,image/png,image/webp" class="input-field" required>
+        <div class="checkbox-row">
+          <label><input type="checkbox" name="replace_primary" value="1" checked> به‌عنوان عکس اصلی ثبت شود</label>
+        </div>
+        <button type="submit" class="btn-gold">آپلود و اتصال خودکار</button>
+      </form>
+    </div>
+
+    <div class="form-panel">
       <h2>فهرست محصولات</h2>
       <table class="data-table">
         <thead><tr><th>کد</th><th>نام کارت</th><th>شکل / جنس</th><th>قیمت</th><th>وضعیت</th><th>عملیات</th></tr></thead>
@@ -189,7 +255,16 @@ if (!empty($_GET['edit'])) {
               <td><?= e($p['name']) ?></td>
               <td><?= e($p['shape_name'] . ' · ' . $p['material_name']) ?></td>
               <td><?= e(formatToman((int)$p['price'])) ?></td>
-              <td><?= $p['is_active'] ? 'فعال' : 'غیرفعال' ?></td>
+              <td>
+                <?= $p['is_active'] ? 'فعال' : 'غیرفعال' ?>
+                <?php if ($p['stock_status'] === 'out_of_stock' || (int)$p['stock_count'] <= 0): ?>
+                  · ناموجود (مخفی)
+                <?php elseif ($p['stock_status'] === 'made_to_order'): ?>
+                  · تولید سفارشی (مخفی)
+                <?php else: ?>
+                  · موجود
+                <?php endif; ?>
+              </td>
               <td>
                 <a href="products.php?edit=<?= (int)$p['id'] ?>" class="text-link">ویرایش</a>
                 <form method="post" style="display:inline;" onsubmit="return confirm('آیا از حذف این محصول مطمئن هستید؟');">

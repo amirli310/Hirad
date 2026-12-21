@@ -74,6 +74,9 @@ CREATE TABLE IF NOT EXISTS `orders` (
   `event_date` VARCHAR(40) NOT NULL,
   `event_time` VARCHAR(20) NOT NULL,
   `notes` TEXT NULL,
+  `no_children` TINYINT(1) NOT NULL DEFAULT 0,
+  `rsvp_notice` TINYINT(1) NOT NULL DEFAULT 0,
+  `rsvp_phone` VARCHAR(20) NULL,
   `total_estimated_amount` BIGINT UNSIGNED NOT NULL,
   `status` ENUM('pending','confirmed','preparing','ready','delivered','cancelled') NOT NULL DEFAULT 'pending',
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -191,5 +194,39 @@ INSERT INTO `settings` (`setting_key`, `setting_value`) VALUES
 ('sms_provider', 'kavenegar'),
 ('sms_api_key', ''),
 ('sms_sender_number', '');
+
+CREATE TABLE IF NOT EXISTS `articles` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title` VARCHAR(200) NOT NULL,
+  `slug` VARCHAR(160) NOT NULL,
+  `category` VARCHAR(100) NOT NULL DEFAULT 'راهنمای خرید',
+  `meta_description` VARCHAR(260) NULL,
+  `keywords` VARCHAR(260) NULL,
+  `excerpt` TEXT NULL,
+  `content` LONGTEXT NOT NULL,
+  `cover_image` VARCHAR(255) NULL,
+  `reading_minutes` INT UNSIGNED NOT NULL DEFAULT 4,
+  `is_published` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_article_slug` (`slug`),
+  KEY `idx_article_published` (`is_published`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `settings` (`setting_key`, `setting_value`) VALUES
+('rubika_url', ''),
+('eitaa_url', ''),
+('ai_base_url', 'https://api.openai.com/v1'),
+('ai_model', 'gpt-4o-mini'),
+('ai_api_key', '');
+
+CREATE TABLE IF NOT EXISTS `customer_favorites` (
+  `customer_id` INT UNSIGNED NOT NULL,
+  `product_id` INT UNSIGNED NOT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`customer_id`, `product_id`),
+  KEY `idx_fav_product` (`product_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

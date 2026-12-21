@@ -1,4 +1,4 @@
-import { RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Heart, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { CategoryItem, Product, SiteSettings } from '../types.ts';
 import { formatPersianNumber } from '../utils/format.ts';
@@ -11,6 +11,8 @@ interface GalleryViewProps {
   initialShape?: string;
   initialMaterial?: string;
   onSelectProduct: (product: Product) => void;
+  likedIds: number[];
+  onToggleLike: (productId: number) => void;
 }
 
 export function GalleryView({
@@ -20,6 +22,8 @@ export function GalleryView({
   initialShape = 'all',
   initialMaterial = 'all',
   onSelectProduct,
+  likedIds,
+  onToggleLike,
 }: GalleryViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [shape, setShape] = useState(initialShape);
@@ -27,6 +31,7 @@ export function GalleryView({
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [sort, setSort] = useState('newest');
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -61,6 +66,7 @@ export function GalleryView({
     setMinPrice('');
     setMaxPrice('');
     setSort('newest');
+    setOnlyFavorites(false);
   };
 
   const hasActiveFilters =
@@ -69,7 +75,12 @@ export function GalleryView({
     material !== 'all' ||
     minPrice.trim() !== '' ||
     maxPrice.trim() !== '' ||
-    sort !== 'newest';
+    sort !== 'newest' ||
+    onlyFavorites;
+
+  const displayedProducts = onlyFavorites
+    ? products.filter((p) => likedIds.includes(p.id))
+    : products;
 
   const desktopCols = settings.gridColumnsDesktop === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
   const mobileCols = settings.gridColumnsMobile === 1 ? 'grid-cols-1' : 'grid-cols-2';
@@ -201,8 +212,27 @@ export function GalleryView({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setOnlyFavorites((prev) => !prev)}
+            aria-pressed={onlyFavorites}
+            className={`inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold whitespace-nowrap transition-all ${
+              onlyFavorites
+                ? 'border-[#8E3E3B]/40 bg-[#FAF0F0] text-[#8E3E3B] shadow-sm'
+                : 'border-[#E8DCC8] bg-[#FFFFFF] text-[#3B2E23] hover:border-[#B89B62]'
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${onlyFavorites ? 'fill-current text-[#8E3E3B]' : 'text-[#8E3E3B]'}`} />
+            <span>پسندیده‌های من</span>
+            {likedIds.length > 0 && (
+              <span className="rounded-md bg-[#F8F3E9] px-1.5 py-0.5 text-[11px] font-bold text-[#3B2E23] tabular-nums">
+                {formatPersianNumber(likedIds.length)}
+              </span>
+            )}
+          </button>
+
           <span className="text-xs text-[#6D5844] tabular-nums">
-            {loading ? 'در حال جستجو...' : `${formatPersianNumber(products.length)} مدل یافت شد`}
+            {loading ? 'در حال جستجو...' : `${formatPersianNumber(displayedProducts.length)} مدل یافت شد`}
           </span>
 
           <select
@@ -245,7 +275,7 @@ export function GalleryView({
             <div className={`grid ${mobileCols} gap-3 sm:grid-cols-2 sm:gap-4 ${desktopCols} md:gap-6`}>
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="animate-pulse rounded-2xl border border-[#E8DCC8] bg-[#FFFFFF] p-3">
-                  <div className="aspect-[4/3] rounded-xl bg-[#E8DCC8]/50" />
+                  <div className="aspect-square rounded-xl bg-[#E8DCC8]/50" />
                   <div className="space-y-3 p-3">
                     <div className="h-3 w-1/2 rounded bg-[#E8DCC8]/60" />
                     <div className="h-4 w-3/4 rounded bg-[#E8DCC8]/80" />
@@ -255,13 +285,17 @@ export function GalleryView({
                 </div>
               ))}
             </div>
-          ) : products.length === 0 ? (
+          ) : displayedProducts.length === 0 ? (
             <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] px-6 py-16 text-center hirad-card-shadow">
               <p className="text-base font-bold text-[#3B2E23]">
-                هیچ کارتی با این مشخصات یافت نشد.
+                {onlyFavorites
+                  ? 'هنوز کارتی در لیست پسندیده‌های شما نیست.'
+                  : 'هیچ کارتی با این مشخصات یافت نشد.'}
               </p>
               <p className="mt-2 text-xs text-[#6D5844]">
-                می‌توانید فیلترها را تغییر دهید یا تمام فیلترها را پاک کنید.
+                {onlyFavorites
+                  ? 'روی آیکون قلب گوشه هر کارت در گالری بزنید تا اینجا ذخیره شود.'
+                  : 'می‌توانید فیلترها را تغییر دهید یا تمام فیلترها را پاک کنید.'}
               </p>
               <button
                 type="button"
@@ -273,8 +307,14 @@ export function GalleryView({
             </div>
           ) : (
             <div className={`grid ${mobileCols} gap-3 sm:grid-cols-2 sm:gap-4 ${desktopCols} md:gap-6`}>
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} onSelect={onSelectProduct} />
+              {displayedProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onSelect={onSelectProduct}
+                  isLiked={likedIds.includes(product.id)}
+                  onToggleLike={onToggleLike}
+                />
               ))}
             </div>
           )}
@@ -308,7 +348,7 @@ export function GalleryView({
               onClick={() => setMobileFiltersOpen(false)}
               className="mt-6 flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#B89B62] text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(184,155,98,0.65)]"
             >
-              مشاهده نتایج ({formatPersianNumber(products.length)})
+              مشاهده نتایج ({formatPersianNumber(displayedProducts.length)})
             </button>
           </div>
         </div>

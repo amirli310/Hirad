@@ -50,7 +50,7 @@ $orders = $stmt->fetchAll();
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>مدیریت سفارش‌ها | گالری هیراد</title>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/style.css?v=6">
 </head>
 <body class="admin-body">
   <header class="admin-header no-print">
@@ -59,6 +59,7 @@ $orders = $stmt->fetchAll();
       <nav class="admin-nav">
         <a href="dashboard.php">داشبورد</a>
         <a href="products.php">محصولات</a>
+        <a href="articles.php">مقالات</a>
         <a href="orders.php" class="active">سفارش‌ها</a>
         <a href="customers.php">مشتریان</a>
         <a href="settings.php">تنظیمات</a>
@@ -94,7 +95,21 @@ $orders = $stmt->fetchAll();
               <td><?= e($o['tracking_code']) ?></td>
               <td><?= e($o['groom_name'] . ' و ' . $o['bride_name']) ?></td>
               <td><?= e($o['customer_phone']) ?></td>
-              <td><?= e($o['product_name']) ?> (<?= e(toPersianDigits((int)$o['quantity'])) ?>)</td>
+              <td>
+                <?= e($o['product_name']) ?> (<?= e(toPersianDigits((int)$o['quantity'])) ?>)
+                <?php if (!empty($o['no_children']) || !empty($o['rsvp_notice'])): ?>
+                  <div class="order-extra-tags">
+                    <?php if (!empty($o['no_children'])): ?>
+                      <span class="order-extra-tag">ورود کودکان ممنوع</span>
+                    <?php endif; ?>
+                    <?php if (!empty($o['rsvp_notice'])): ?>
+                      <span class="order-extra-tag">
+                        عدم حضور تا ۳ روز قبل<?= !empty($o['rsvp_phone']) ? ' (' . e((string)$o['rsvp_phone']) . ')' : '' ?>
+                      </span>
+                    <?php endif; ?>
+                  </div>
+                <?php endif; ?>
+              </td>
               <td><?= e(formatToman((int)$o['total_estimated_amount'])) ?></td>
               <td>
                 <form method="post" style="display:flex;gap:4px;">

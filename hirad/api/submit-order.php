@@ -27,6 +27,9 @@ $venue         = trim((string)($input['venue'] ?? ''));
 $eventDate     = normalizeDigits(trim((string)($input['event_date'] ?? '')));
 $eventTime     = normalizeDigits(trim((string)($input['event_time'] ?? '')));
 $notes         = mb_substr(trim((string)($input['notes'] ?? '')), 0, 500);
+$noChildren    = !empty($input['no_children']) ? 1 : 0;
+$rsvpNotice    = !empty($input['rsvp_notice']) ? 1 : 0;
+$rsvpPhone     = $rsvpNotice === 1 ? normalizeDigits(trim((string)($input['rsvp_phone'] ?? ''))) : '';
 
 $pdo = getPDO();
 $stmt = $pdo->prepare('SELECT * FROM products WHERE id = ? AND is_active = 1 LIMIT 1');
@@ -38,7 +41,7 @@ if (!$product) {
     echo json_encode(['error' => 'کارت انتخاب‌شده در دسترس نیست.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
-if ($product['stock_status'] === 'out_of_stock') {
+if ($product['stock_status'] !== 'in_stock' || (int)$product['stock_count'] <= 0) {
     http_response_code(400);
     echo json_encode(['error' => 'این مدل در حال حاضر ناموجود است.'], JSON_UNESCAPED_UNICODE);
     exit;
@@ -56,6 +59,11 @@ if (!isValidIranianMobile($customerPhone)) {
 if (mb_strlen($groomName) < 2 || mb_strlen($brideName) < 2 || mb_strlen($venue) < 3 || $eventDate === '' || $eventTime === '') {
     http_response_code(400);
     echo json_encode(['error' => 'لطفاً تمام فیلدهای ضروری فرم سفارش را تکمیل کنید.'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+if ($rsvpNotice === 1 && !preg_match('/^0\d{7,11}$/', $rsvpPhone)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'لطفاً شماره تلفن معتبری برای اطلاع‌رسانی عدم حضور (چاپ روی کارت) وارد کنید.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -84,8 +92,8 @@ try {
     } while ($chk->fetchColumn());
 
     $insOrder = $pdo->prepare(
-        'INSERT INTO orders (tracking_code, customer_id, customer_phone, groom_name, bride_name, venue, event_date, event_time, notes, total_estimated_amount, status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO orders (tracking_code, customer_id, customer_phone, groom_name, bride_name, venue, event_date, event_time, notes, no_children, rsvp_notice, rsvp_phone, total_estimated_amount, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $insOrder->execute([
         $trackingCode,
@@ -97,6 +105,9 @@ try {
         $eventDate,
         $eventTime,
         $notes,
+        $noChildren,
+        $rsvpNotice,
+        $rsvpPhone !== '' ? $rsvpPhone : null,
         $totalAmount,
         'pending',
     ]);
@@ -132,14 +143,27 @@ try {
         'venue'                  => $venue,
         'event_date'             => $eventDate,
         'event_time'             => $eventTime,
+        'no_children'            => $noChildren,
+        'rsvp_notice'            => $rsvpNotice,
+        'rsvp_phone'             => $rsvpPhone !== '' ? $rsvpPhone : null,
     ];
 
     sendOrderAdminEmail($orderData);
     sendOrderAdminSms($orderData);
 
+    $favoriteIds = [];
+    $guestFavs = isset($input['favorite_ids']) && is_array($input['favorite_ids']) ? $input['favorite_ids'] : [];
+    $favoriteIds = mergeCustomerFavorites($customerId, $guestFavs);
+    setCustomerSession($customerId, $customerPhone, $groomName . ' و ' . $brideName);
+
     echo json_encode([
-        'order'   => $orderData,
-        'message' => 'سفارش شما با موفقیت ثبت شد. کارشناسان گالری هیراد برای هماهنگی با شما تماس خواهند گرفت. پرداخت هزینه به صورت حضوری انجام می‌شود.',
+        'order'        => $orderData,
+        'favorite_ids' => $favoriteIds,
+        'customer'     => [
+            'phone'        => $customerPhone,
+            'primary_name' => $groomName . ' و ' . $brideName,
+        ],
+        'message'      => 'سفارش شما با موفقیت ثبت شد و شماره شما برای پیگیری آسان و ذخیره علاقه‌مندی‌ها در سیستم ثبت گردید. پرداخت هزینه به صورت حضوری انجام می‌شود.',
     ], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $ex) {
     if ($pdo->inTransaction()) {

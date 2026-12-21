@@ -13,9 +13,15 @@ interface OrderViewProps {
   product: Product | null;
   onNavigate: (route: AppRoute) => void;
   onToast: (type: 'success' | 'error', text: string) => void;
+  likedIds?: number[];
+  onOrderSuccess?: (payload: {
+    order: Order;
+    customer?: { phone: string; primaryName: string };
+    favoriteProductIds?: number[];
+  }) => void;
 }
 
-export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
+export function OrderView({ product, onNavigate, onToast, likedIds = [], onOrderSuccess }: OrderViewProps) {
   const [quantity, setQuantity] = useState(String(product?.minOrder ?? 50));
   const [customerPhone, setCustomerPhone] = useState('');
   const [groomName, setGroomName] = useState('');
@@ -24,6 +30,9 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
   const [eventDate, setEventDate] = useState('');
   const [eventTime, setEventTime] = useState('19:30');
   const [notes, setNotes] = useState('');
+  const [noChildren, setNoChildren] = useState(false);
+  const [rsvpNotice, setRsvpNotice] = useState(false);
+  const [rsvpPhone, setRsvpPhone] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -74,11 +83,17 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
       setErrorMsg('لطفاً مکان، تاریخ و ساعت برگزاری مجلس را وارد کنید.');
       return;
     }
+    const normalizedRsvpPhone = normalizeDigits(rsvpPhone.trim());
+    if (rsvpNotice && !/^0\d{7,11}$/.test(normalizedRsvpPhone)) {
+      setErrorMsg('لطفاً شماره تلفن معتبری (موبایل یا ثابت با پیش‌شماره) برای چاپ روی کارت وارد کنید.');
+      return;
+    }
 
     setSubmitting(true);
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           productId: product.id,
@@ -90,18 +105,33 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
           eventDate: normalizeDigits(eventDate.trim()),
           eventTime: normalizeDigits(eventTime.trim()),
           notes: notes.trim(),
+          noChildren,
+          rsvpNotice,
+          rsvpPhone: rsvpNotice ? normalizedRsvpPhone : '',
+          favoriteProductIds: likedIds,
         }),
       });
-      const data = (await res.json()) as { order?: Order; message?: string; error?: string };
+      const data = (await res.json()) as {
+        order?: Order;
+        customer?: { phone: string; primaryName: string };
+        favoriteProductIds?: number[];
+        message?: string;
+        error?: string;
+      };
       if (!res.ok || !data.order) {
         throw new Error(data.error || 'خطا در ثبت سفارش');
       }
       setCreatedOrder(data.order);
+      onOrderSuccess?.({
+        order: data.order,
+        customer: data.customer,
+        favoriteProductIds: data.favoriteProductIds,
+      });
       setSuccessMsg(
         data.message ||
           'سفارش شما با موفقیت ثبت شد. کارشناسان گالری هیراد برای هماهنگی با شما تماس خواهند گرفت. پرداخت هزینه به صورت حضوری انجام می‌شود.'
       );
-      onToast('success', 'سفارش شما با موفقیت ثبت شد.');
+      onToast('success', 'سفارش شما ثبت شد و شماره شما برای پیگیری آسان ذخیره گردید.');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'خطا در برقراری ارتباط با سرور';
       setErrorMsg(msg);
@@ -165,6 +195,24 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                   {toPersianDigits(createdOrder.eventDate)} ساعت {toPersianDigits(createdOrder.eventTime)} · {createdOrder.venue}
                 </dd>
               </div>
+              {(createdOrder.noChildren || createdOrder.rsvpNotice) && (
+                <div className="sm:col-span-2 border-t border-[#E8DCC8]/70 pt-3">
+                  <dt className="text-[#6D5844]">گزینه‌های اضافی چاپ روی کارت</dt>
+                  <dd className="mt-1.5 flex flex-wrap gap-2">
+                    {createdOrder.noChildren && (
+                      <span className="inline-flex rounded-lg border border-[#E8DCC8] bg-[#F8F3E9] px-2.5 py-1 text-[11px] font-semibold text-[#3B2E23]">
+                        ورود کودکان ممنوع
+                      </span>
+                    )}
+                    {createdOrder.rsvpNotice && (
+                      <span className="inline-flex rounded-lg border border-[#E8DCC8] bg-[#F8F3E9] px-2.5 py-1 text-[11px] font-semibold text-[#3B2E23] tabular-nums">
+                        اطلاع‌رسانی عدم حضور تا ۳ روز قبل
+                        {createdOrder.rsvpPhone ? ` (${toPersianDigits(createdOrder.rsvpPhone)})` : ''}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
 
@@ -335,6 +383,60 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
               </div>
             </div>
 
+            <fieldset className="space-y-3 rounded-2xl border border-[#E8DCC8] bg-[#F8F3E9]/55 p-4">
+              <legend className="px-1 text-xs font-semibold text-[#3B2E23]">
+                گزینه‌های اضافی برای چاپ روی کارت (اختیاری)
+              </legend>
+
+              <label
+                htmlFor="ord-no-children"
+                className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E8DCC8]/90 bg-[#FFFFFF] p-3.5 transition-colors hover:border-[#B89B62]"
+              >
+                <input
+                  id="ord-no-children"
+                  type="checkbox"
+                  checked={noChildren}
+                  onChange={(e) => setNoChildren(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#B89B62]"
+                />
+                <span className="text-xs font-semibold leading-5 text-[#3B2E23]">
+                  ورود کودکان ممنوع
+                </span>
+              </label>
+
+              <div className="rounded-xl border border-[#E8DCC8]/90 bg-[#FFFFFF] p-3.5 transition-colors hover:border-[#B89B62]">
+                <label htmlFor="ord-rsvp-notice" className="flex cursor-pointer items-start gap-3">
+                  <input
+                    id="ord-rsvp-notice"
+                    type="checkbox"
+                    checked={rsvpNotice}
+                    onChange={(e) => setRsvpNotice(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#B89B62]"
+                  />
+                  <span className="text-xs font-semibold leading-5 text-[#3B2E23]">
+                    میهمان در صورت امکان نداشتن حضور، تا ۳ روز قبل از مراسم اطلاع دهد
+                  </span>
+                </label>
+
+                {rsvpNotice && (
+                  <div className="mt-3 border-t border-[#E8DCC8]/70 pt-3 pr-7">
+                    <label htmlFor="ord-rsvp-phone" className="block text-[11px] font-semibold text-[#6D5844]">
+                      شماره تلفنی که روی کارت چاپ شود *
+                    </label>
+                    <input
+                      id="ord-rsvp-phone"
+                      type="tel"
+                      required
+                      value={rsvpPhone}
+                      onChange={(e) => setRsvpPhone(e.target.value)}
+                      placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹ یا ۰۲۱۲۲۴۵۸۹۱۰"
+                      className="hirad-soft-input mt-1.5 min-h-[44px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFCF6] px-3.5 text-sm text-[#3B2E23] tabular-nums"
+                    />
+                  </div>
+                )}
+              </div>
+            </fieldset>
+
             <div>
               <label htmlFor="ord-notes" className="block text-xs font-semibold text-[#3B2E23]">
                 توضیحات تکمیلی (اختیاری)
@@ -372,7 +474,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                   src={product.images[0]}
                   alt={product.name}
                   referrerPolicy="no-referrer"
-                  className="h-24 w-28 shrink-0 rounded-xl border border-[#E8DCC8] object-cover"
+                  className="h-24 w-24 shrink-0 rounded-xl border border-[#E8DCC8] bg-[#F8F3E9] object-contain"
                 />
               )}
               <div>

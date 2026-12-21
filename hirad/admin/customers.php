@@ -30,6 +30,7 @@ $customers = $stmt->fetchAll();
       <nav class="admin-nav">
         <a href="dashboard.php">داشبورد</a>
         <a href="products.php">محصولات</a>
+        <a href="articles.php">مقالات</a>
         <a href="orders.php">سفارش‌ها</a>
         <a href="customers.php" class="active">مشتریان</a>
         <a href="settings.php">تنظیمات</a>

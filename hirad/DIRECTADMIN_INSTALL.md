@@ -1,6 +1,6 @@
 # راهنمای نصب و راه‌اندازی گالری کارت دعوت عروسی هیراد روی هاست اشتراکی (DirectAdmin)
 
-این بسته به‌صورت کامل با **PHP 8.1+، MySQL/MariaDB، HTML5، CSS3 و Vanilla JavaScript** پیاده‌سازی شده و بدون نیاز به Node.js، npm یا VPS روی هاست‌های اشتراکی DirectAdmin اجرا می‌شود.
+این بسته به‌صورت کامل با **PHP 7.4+ (سازگار با PHP 7.4 تا 8.x)، MySQL/MariaDB، HTML5، CSS3 و Vanilla JavaScript** پیاده‌سازی شده و بدون نیاز به Node.js، npm یا VPS روی هاست‌های اشتراکی DirectAdmin اجرا می‌شود.
 
 ## ۱. آماده‌سازی پایگاه داده (MySQL / MariaDB)
 1. وارد کنترل‌پنل **DirectAdmin** شوید و به بخش **MySQL Management** بروید.

@@ -20,6 +20,7 @@ import type {
   Product,
   SiteSettings,
 } from '../types.ts';
+import { AdminArticlesTab } from './AdminArticlesTab.tsx';
 import {
   ORDER_STATUS_LABELS,
   ORDER_STATUS_STYLES,
@@ -34,7 +35,7 @@ interface AdminPanelProps {
   onToast: (type: 'success' | 'error', text: string) => void;
 }
 
-type AdminTab = 'dashboard' | 'products' | 'orders' | 'customers' | 'settings';
+type AdminTab = 'dashboard' | 'products' | 'articles' | 'orders' | 'customers' | 'settings';
 
 export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
   // Keep admin token strictly in React memory (never localStorage/sessionStorage)
@@ -87,6 +88,14 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
   // New category quick form
   const [newCatType, setNewCatType] = useState<'shape' | 'material'>('material');
   const [newCatName, setNewCatName] = useState('');
+
+  // Batch upload by card code
+  const [batchUploading, setBatchUploading] = useState(false);
+  const [batchReplacePrimary, setBatchReplacePrimary] = useState(true);
+  const [batchReport, setBatchReport] = useState<{
+    matched: string[];
+    unmatched: string[];
+  } | null>(null);
 
   useEffect(() => {
     fetch('/api/admin/auth-status')
@@ -539,6 +548,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
           [
             { id: 'dashboard', label: 'داشبورد' },
             { id: 'products', label: 'مدیریت محصولات' },
+            { id: 'articles', label: 'مقالات و سئو' },
             { id: 'orders', label: 'مدیریت سفارش‌ها' },
             { id: 'customers', label: 'مدیریت مشتریان' },
             { id: 'settings', label: 'تنظیمات سایت و اطلاع‌رسانی' },
@@ -699,6 +709,99 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
               <Plus className="h-4 w-4" />
               <span>افزودن کارت جدید</span>
             </button>
+          </div>
+
+          {/* Batch Upload Images by Card Code */}
+          <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-5 hirad-card-shadow">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-bold text-[#3B2E23]">
+                  آپلود دسته‌ای عکس بر اساس کد کارت
+                </h3>
+                <p className="mt-1 text-xs leading-6 text-[#6D5844]">
+                  اسم هر عکس را برابر کد کارت بگذارید (مثلاً <code>1101.jpg</code> یا برای عکس دوم <code>1101-2.webp</code>)؛ همزمان چند عکس را انتخاب کنید تا خودکار به کارت مربوطه وصل شوند.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-2 text-xs text-[#6D5844]">
+                  <input
+                    type="checkbox"
+                    checked={batchReplacePrimary}
+                    onChange={(e) => setBatchReplacePrimary(e.target.checked)}
+                  />
+                  <span>به‌عنوان عکس اصلی ثبت شود</span>
+                </label>
+                <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-[#3B2E23] px-5 text-xs font-semibold text-white transition-all hover:bg-[#2a2018]">
+                  <Upload className="h-4 w-4" />
+                  <span>{batchUploading ? 'در حال آپلود...' : 'انتخاب دسته‌ای عکس‌ها'}</span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={batchUploading}
+                    onChange={async (e) => {
+                      const files = Array.from(e.target.files ?? []);
+                      if (files.length === 0) return;
+                      setBatchUploading(true);
+                      const matched: string[] = [];
+                      const unmatched: string[] = [];
+                      for (const file of files) {
+                        try {
+                          const dataUrl = await new Promise<string>((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = () => resolve(String(reader.result));
+                            reader.onerror = () => reject(new Error('read error'));
+                            reader.readAsDataURL(file);
+                          });
+                          const res = await fetch('/api/admin/upload-by-code', {
+                            method: 'POST',
+                            headers: {
+                              'Content-Type': 'application/json',
+                              Authorization: `Bearer ${token}`,
+                            },
+                            body: JSON.stringify({
+                              filename: file.name,
+                              dataUrl,
+                              replacePrimary: batchReplacePrimary,
+                            }),
+                          });
+                          if (res.ok) {
+                            matched.push(file.name);
+                          } else {
+                            unmatched.push(file.name);
+                          }
+                        } catch {
+                          unmatched.push(file.name);
+                        }
+                      }
+                      setBatchReport({ matched, unmatched });
+                      setBatchUploading(false);
+                      e.target.value = '';
+                      if (matched.length > 0) {
+                        onToast('success', `${matched.length} عکس با موفقیت به کارت‌های مربوطه متصل شد.`);
+                        void loadProductsAndCategories();
+                        onDataUpdated();
+                      } else {
+                        onToast('error', 'هیچ‌کدام از فایل‌ها با کد کارت‌های سایت تطابق نداشتند.');
+                      }
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+            {batchReport && (
+              <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#E8DCC8]/75 pt-4 text-xs md:grid-cols-2">
+                <div className="rounded-xl bg-[#EAF4EE] p-3 text-[#345C45]">
+                  <strong>تطابق‌یافته ({formatPersianNumber(batchReport.matched.length)}):</strong>{' '}
+                  {batchReport.matched.length > 0 ? batchReport.matched.join('، ') : '—'}
+                </div>
+                <div className="rounded-xl bg-[#FAF0F0] p-3 text-[#8E3E3B]">
+                  <strong>بدون تطابق ({formatPersianNumber(batchReport.unmatched.length)}):</strong>{' '}
+                  {batchReport.unmatched.length > 0 ? batchReport.unmatched.join('، ') : '—'}
+                </div>
+              </div>
+            )}
           </div>
 
           {prodFormOpen && (
@@ -951,13 +1054,17 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                 {products.map((p) => (
                   <tr key={p.id} className="transition-colors hover:bg-[#FFFCF6]">
                     <td className="p-4">
-                      {p.images[0] && (
+                      {p.images[0] ? (
                         <img
                           src={p.images[0]}
                           alt={p.name}
                           referrerPolicy="no-referrer"
-                          className="h-12 w-16 rounded-xl border border-[#E8DCC8] object-cover"
+                          className="h-12 w-12 rounded-xl border border-[#E8DCC8] bg-[#F8F3E9] object-cover"
                         />
+                      ) : (
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#E8DCC8] bg-[#F8F3E9] text-[10px] font-semibold text-[#6D5844] tabular-nums">
+                          {p.code}
+                        </div>
                       )}
                     </td>
                     <td className="p-4">
@@ -971,6 +1078,20 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     <td className="p-4">
                       <span className={p.isActive ? 'text-[#345C45]' : 'text-[#8E3E3B]'}>
                         {p.isActive ? 'فعال' : 'غیرفعال'}
+                      </span>
+                      {' · '}
+                      <span
+                        className={
+                          p.stockStatus === 'in_stock' && p.stockCount > 0
+                            ? 'text-[#345C45]'
+                            : 'text-[#8E3E3B]'
+                        }
+                      >
+                        {p.stockStatus === 'in_stock' && p.stockCount > 0
+                          ? 'موجود'
+                          : p.stockStatus === 'made_to_order'
+                            ? 'تولید سفارشی (مخفی)'
+                            : 'ناموجود (مخفی)'}
                       </span>
                       {p.isFeatured ? ' · محبوب' : ''}
                     </td>
@@ -1260,6 +1381,24 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   <dt className="text-[#6D5844]">مکان برگزاری مجلس</dt>
                   <dd className="mt-1 font-semibold text-[#3B2E23]">{selectedOrder.venue}</dd>
                 </div>
+                {(selectedOrder.noChildren || selectedOrder.rsvpNotice) && (
+                  <div className="sm:col-span-3">
+                    <dt className="text-[#6D5844]">گزینه‌های اضافی چاپ روی کارت</dt>
+                    <dd className="mt-1.5 flex flex-wrap gap-2">
+                      {selectedOrder.noChildren && (
+                        <span className="rounded-lg border border-[#E8DCC8] bg-[#F8F3E9] px-2.5 py-1 text-[11px] font-semibold text-[#3B2E23]">
+                          ورود کودکان ممنوع
+                        </span>
+                      )}
+                      {selectedOrder.rsvpNotice && (
+                        <span className="rounded-lg border border-[#E8DCC8] bg-[#F8F3E9] px-2.5 py-1 text-[11px] font-semibold text-[#3B2E23] tabular-nums">
+                          اطلاع‌رسانی عدم حضور تا ۳ روز قبل
+                          {selectedOrder.rsvpPhone ? ` · شماره چاپ: ${toPersianDigits(selectedOrder.rsvpPhone)}` : ''}
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                )}
                 {selectedOrder.notes && (
                   <div className="sm:col-span-3">
                     <dt className="text-[#6D5844]">توضیحات مشتری</dt>
@@ -1477,6 +1616,28 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#3B2E23]">لینک پیوی شخصی روبیکا (دکمه شناور چت)</label>
+                <input
+                  type="url"
+                  value={settings.rubikaUrl}
+                  onChange={(e) => setSettings({ ...settings, rubikaUrl: e.target.value })}
+                  placeholder="https://rubika.ir/your_id"
+                  dir="ltr"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#3B2E23]">لینک پیوی شخصی ایتا (دکمه شناور چت)</label>
+                <input
+                  type="url"
+                  value={settings.eitaaUrl}
+                  onChange={(e) => setSettings({ ...settings, eitaaUrl: e.target.value })}
+                  placeholder="https://eitaa.com/your_id"
+                  dir="ltr"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                />
+              </div>
               <div className="md:col-span-2">
                 <label className="block text-xs font-semibold text-[#3B2E23]">متن معرفی کوتاه</label>
                 <textarea
@@ -1588,6 +1749,50 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
             </div>
           </div>
 
+          <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-6 hirad-card-shadow">
+            <h2 className="border-b border-[#E8DCC8] pb-3 text-sm font-bold text-[#3B2E23]">
+              اتصال هوش مصنوعی برای تولید مقالات سئو (OpenAI-Compatible API)
+            </h2>
+            <p className="mt-2 text-xs leading-6 text-[#6D5844]">
+              کلید API فقط در سمت سرور ذخیره می‌شود و هر سرویس سازگار با استاندارد OpenAI (مانند OpenAI، OpenRouter، AvalAI یا GapGPT) پشتیبانی می‌شود.
+            </p>
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div>
+                <label className="block text-xs font-semibold text-[#3B2E23]">Base URL (حتماً با https://)</label>
+                <input
+                  type="url"
+                  dir="ltr"
+                  value={settings.aiBaseUrl}
+                  onChange={(e) => setSettings({ ...settings, aiBaseUrl: e.target.value })}
+                  placeholder="https://api.openai.com/v1"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#3B2E23]">نام مدل</label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={settings.aiModel}
+                  onChange={(e) => setSettings({ ...settings, aiModel: e.target.value })}
+                  placeholder="gpt-4o-mini"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#3B2E23]">API Key هوش مصنوعی</label>
+                <input
+                  type="password"
+                  dir="ltr"
+                  value={settings.aiApiKey}
+                  onChange={(e) => setSettings({ ...settings, aiApiKey: e.target.value })}
+                  placeholder="sk-..."
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
           <button
             type="submit"
             className="min-h-[46px] rounded-xl bg-[#B89B62] px-8 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(109,88,68,0.55)] transition-all hover:bg-[#a38751] active:scale-[0.99]"
@@ -1595,6 +1800,17 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
             ذخیره تمام تنظیمات
           </button>
         </form>
+      )}
+
+      {tab === 'articles' && (
+        <div className="mt-6">
+          <AdminArticlesTab
+            token={token}
+            onToast={onToast}
+            hasAiApiKey={Boolean(settings?.hasAiApiKey)}
+            onGoToSettings={() => setTab('settings')}
+          />
+        </div>
       )}
     </section>
   );

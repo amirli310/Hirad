@@ -12,7 +12,7 @@ $minPrice = (int)normalizeDigits((string)($_GET['min_price'] ?? '0'));
 $maxPrice = (int)normalizeDigits((string)($_GET['max_price'] ?? '0'));
 $sort = (string)($_GET['sort'] ?? 'newest');
 
-$where = ['p.is_active = 1'];
+$where = ['p.is_active = 1', "p.stock_status = 'in_stock'", 'p.stock_count > 0'];
 $params = [];
 
 if ($q !== '') {
@@ -39,12 +39,20 @@ if ($maxPrice > 0) {
     $params[] = $maxPrice;
 }
 
-$orderBy = match ($sort) {
-    'price_asc'  => 'p.price ASC, p.id DESC',
-    'price_desc' => 'p.price DESC, p.id DESC',
-    'popular'    => 'p.is_featured DESC, p.id DESC',
-    default      => 'p.is_new DESC, p.id DESC',
-};
+switch ($sort) {
+    case 'price_asc':
+        $orderBy = 'p.price ASC, p.id DESC';
+        break;
+    case 'price_desc':
+        $orderBy = 'p.price DESC, p.id DESC';
+        break;
+    case 'popular':
+        $orderBy = 'p.is_featured DESC, p.id DESC';
+        break;
+    default:
+        $orderBy = 'p.is_new DESC, p.id DESC';
+        break;
+}
 
 $sql = 'SELECT p.* FROM products p WHERE ' . implode(' AND ', $where) . ' ORDER BY ' . $orderBy;
 $stmt = $pdo->prepare($sql);

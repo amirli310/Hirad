@@ -4,9 +4,11 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import tls from 'node:tls';
+import dns from 'node:dns/promises';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type {
   AdminDashboardStats,
+  Article,
   CategoryItem,
   ContactMessage,
   Customer,
@@ -36,6 +38,13 @@ interface AdminCredential {
   claimedAt: string;
 }
 
+interface CustomerSessionRecord {
+  tokenHash: string;
+  customerId: number;
+  phone: string;
+  expiresAt: number;
+}
+
 interface DatabaseSchema {
   adminCredential: AdminCredential | null;
   categories: CategoryItem[];
@@ -44,6 +53,8 @@ interface DatabaseSchema {
   orders: Order[];
   notificationLogs: NotificationLog[];
   contactMessages: ContactMessage[];
+  articles: Article[];
+  customerSessions: CustomerSessionRecord[];
   settings: SiteSettings;
   counters: {
     category: number;
@@ -52,6 +63,7 @@ interface DatabaseSchema {
     order: number;
     log: number;
     contact: number;
+    article: number;
   };
 }
 
@@ -370,6 +382,8 @@ function createInitialData(): DatabaseSchema {
       },
     ],
     contactMessages: [],
+    articles: createSeedArticles(now),
+    customerSessions: [],
     settings: {
       siteName: 'گالری کارت دعوت عروسی هیراد',
       logoText: 'هیراد',
@@ -388,6 +402,8 @@ function createInitialData(): DatabaseSchema {
       gridColumnsMobile: 2,
       instagramUrl: 'https://instagram.com/hirad.cards',
       telegramUrl: 'https://t.me/hirad_cards',
+      rubikaUrl: '',
+      eitaaUrl: '',
       whatsappNumber: '09120000000',
       adminNotifyPhone: '',
       adminNotifyEmail: '',
@@ -400,6 +416,9 @@ function createInitialData(): DatabaseSchema {
       smsApiKey: '',
       smsSenderNumber: '',
       smsPatternCode: '',
+      aiBaseUrl: 'https://api.openai.com/v1',
+      aiModel: 'gpt-4o-mini',
+      aiApiKey: '',
     },
     counters: {
       category: 6,
@@ -408,8 +427,74 @@ function createInitialData(): DatabaseSchema {
       order: 2,
       log: 2,
       contact: 0,
+      article: 2,
     },
   };
+}
+
+function createSeedArticles(now: string): Article[] {
+  return [
+    {
+      id: 1,
+      title: 'راهنمای کامل انتخاب کارت دعوت عروسی مخملی، طلقی و گراف',
+      slug: 'guide-to-choosing-wedding-card-material',
+      category: 'راهنمای خرید',
+      metaDescription:
+        'مقایسه کامل جنس کارت دعوت عروسی مخملی، طلقی، کالکی، گراف و فانتزی برای انتخاب بهترین مدل متناسب با بودجه و سبک مراسم شما.',
+      keywords: 'کارت دعوت عروسی, کارت عروسی مخملی, کارت عروسی طلقی, راهنمای خرید کارت عروسی',
+      excerpt:
+        'آشنایی با تفاوت بافت، دوام و جلوه کارت‌های مخملی، طلقی، کالکی و گراف کمک می‌کند سریع‌تر بهترین مدل را متناسب با تم عروسی خود انتخاب کنید.',
+      content: `انتخاب کارت دعوت عروسی نخستین تصویری است که مهمانان از حال‌وهوای جشن شما دریافت می‌کنند. در ادامه پرطرفدارترین جنس‌های موجود را با هم مقایسه می‌کنیم.
+
+## کارت دعوت مخملی
+کارت‌های مخملی با لمس لطیف و ظاهر لوکس، بهترین گزینه برای مراسم‌های رسمی، کلاسیک و پاییزی یا زمستانی هستند. ترکیب مخمل سبز، سورمه‌ای یا زرشکی با طلاکوب جلوه‌ای ماندگار می‌سازد.
+
+## کارت دعوت طلقی و کالکی
+اگر به دنبال سبکی مدرن، مینیمال و متفاوت هستید، کارت‌های طلقی و کاغذ کالکی (پوستی) انتخابی درخشان برای جشن‌های بهاری و تابستانی به شمار می‌روند.
+
+## کارت دعوت گراف و فانتزی
+- گزینه اقتصادی و شیک برای تیراژهای بالا
+- بافت ظریف کاغذ و رنگ‌پذیری عالی در چاپ
+- هماهنگی آسان با تم‌های کرم، آبرنگی و سبز ملایم
+
+## نکته مهم پیش از سفارش
+همیشه پیش از ثبت نهایی، ۱۰ تا ۱۵ کارت بیشتر از لیست دقیق دعوتی‌ها در نظر بگیرید تا برای مهمانان لحظه آخری یا یادگاری خودتان رزرو داشته باشید.`,
+      coverImage: '',
+      readingMinutes: 4,
+      isPublished: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 2,
+      title: 'چگونه تعداد دقیق کارت دعوت عروسی را محاسبه کنیم؟',
+      slug: 'how-to-calculate-wedding-card-quantity',
+      category: 'برنامه‌ریزی مراسم',
+      metaDescription:
+        'فرمول ساده و کاربردی محاسبه تعداد کارت دعوت عروسی بر اساس لیست مهمانان خانوادگی، مجردی و تعداد رزرو اضافه برای چاپ.',
+      keywords: 'محاسبه تعداد کارت عروسی, تیراژ کارت دعوت, سفارش کارت عروسی',
+      excerpt:
+        'برخلاف تصور رایج، تعداد کارت دعوت برابر با تعداد مهمانان نیست! با این روش ساده بدون کم‌آمدن یا هزینه اضافه سفارش بدهید.',
+      content: `یکی از رایج‌ترین اشتباهات زوج‌ها هنگام سفارش کارت عروسی، در نظر گرفتن یک کارت برای هر نفر است. در حالی که کارت دعوت بر اساس «خانواده یا واحد دعوت» حساب می‌شود.
+
+## فرمول ساده محاسبه
+- تعداد خانواده‌ها را یک کارت حساب کنید
+- مهمانان مجرد مستقل را جداگانه بشمارید
+- در پایان ۱۰ تا ۱۵ درصد رزرو اضافه در نظر بگیرید
+
+## چک‌لیست نهایی قبل از چاپ
+پیش از تأیید نهایی طرح چاپی، حتماً این موارد را دو بار بررسی کنید:
+- املای دقیق نام و نام خانوادگی عروس و داماد
+- روز هفته، تاریخ دقیق شمسی و ساعت پذیرایی
+- نام تالار یا باغ و آدرس کامل
+- در صورت نیاز، درج گزینه ورود کودکان ممنوع یا شماره اطلاع‌رسانی عدم حضور`,
+      coverImage: '',
+      readingMinutes: 3,
+      isPublished: true,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
 }
 
 function loadDb(): DatabaseSchema {
@@ -420,7 +505,42 @@ function loadDb(): DatabaseSchema {
   }
   try {
     const raw = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(raw) as DatabaseSchema;
+    const parsed = JSON.parse(raw) as Partial<DatabaseSchema>;
+    const now = new Date().toISOString();
+    const articles = Array.isArray(parsed.articles) ? parsed.articles : createSeedArticles(now);
+    const counters = {
+      category: parsed.counters?.category ?? 6,
+      product: parsed.counters?.product ?? 6,
+      customer: parsed.counters?.customer ?? 0,
+      order: parsed.counters?.order ?? 0,
+      log: parsed.counters?.log ?? 0,
+      contact: parsed.counters?.contact ?? 0,
+      article:
+        parsed.counters?.article ??
+        Math.max(0, ...articles.map((a) => a.id)),
+    };
+    const settings = {
+      ...(createInitialData().settings),
+      ...(parsed.settings ?? {}),
+      rubikaUrl: parsed.settings?.rubikaUrl ?? '',
+      eitaaUrl: parsed.settings?.eitaaUrl ?? '',
+      aiBaseUrl: parsed.settings?.aiBaseUrl ?? 'https://api.openai.com/v1',
+      aiModel: parsed.settings?.aiModel ?? 'gpt-4o-mini',
+      aiApiKey: parsed.settings?.aiApiKey ?? '',
+    };
+    return {
+      adminCredential: parsed.adminCredential ?? null,
+      categories: parsed.categories ?? [],
+      products: parsed.products ?? [],
+      customers: parsed.customers ?? [],
+      orders: parsed.orders ?? [],
+      notificationLogs: parsed.notificationLogs ?? [],
+      contactMessages: parsed.contactMessages ?? [],
+      articles,
+      customerSessions: Array.isArray(parsed.customerSessions) ? parsed.customerSessions : [],
+      settings,
+      counters,
+    };
   } catch {
     const initial = createInitialData();
     fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
@@ -439,6 +559,110 @@ let db = loadDb();
 // In-memory admin session store
 const adminTokens = new Map<string, { expiresAt: number }>();
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+const CUSTOMER_COOKIE_NAME = 'hirad_cust';
+const CUSTOMER_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+function hashSessionToken(rawToken: string): string {
+  return crypto.createHash('sha256').update(rawToken).digest('hex');
+}
+
+function parseCookies(req: Request): Record<string, string> {
+  const header = req.headers.cookie ?? '';
+  const out: Record<string, string> = {};
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = decodeURIComponent(v);
+  }
+  return out;
+}
+
+function isSameOriginMutation(req: Request): boolean {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const host = String(req.get('x-forwarded-host') || req.get('host') || '').toLowerCase();
+    return Boolean(host) && originHost === host;
+  } catch {
+    return false;
+  }
+}
+
+function issueCustomerSession(req: Request, res: Response, customer: Customer): void {
+  const rawToken = crypto.randomBytes(24).toString('hex');
+  const tokenHash = hashSessionToken(rawToken);
+  const now = Date.now();
+  db.customerSessions = db.customerSessions.filter((s) => s.expiresAt > now);
+  db.customerSessions.push({
+    tokenHash,
+    customerId: customer.id,
+    phone: customer.phone,
+    expiresAt: now + CUSTOMER_SESSION_TTL_MS,
+  });
+  saveDb(db);
+
+  const isHttps = req.secure || req.get('x-forwarded-proto') === 'https';
+  const attrs = [
+    `${CUSTOMER_COOKIE_NAME}=${encodeURIComponent(rawToken)}`,
+    'Path=/',
+    `Max-Age=${Math.floor(CUSTOMER_SESSION_TTL_MS / 1000)}`,
+    'HttpOnly',
+  ];
+  if (isHttps) {
+    attrs.push('Secure', 'SameSite=None', 'Partitioned');
+  } else {
+    attrs.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', attrs.join('; '));
+}
+
+function clearCustomerCookie(req: Request, res: Response): void {
+  const cookies = parseCookies(req);
+  const rawToken = cookies[CUSTOMER_COOKIE_NAME];
+  if (rawToken) {
+    const tokenHash = hashSessionToken(rawToken);
+    db.customerSessions = db.customerSessions.filter((s) => s.tokenHash !== tokenHash);
+    saveDb(db);
+  }
+  const isHttps = req.secure || req.get('x-forwarded-proto') === 'https';
+  const attrs = [`${CUSTOMER_COOKIE_NAME}=`, 'Path=/', 'Max-Age=0', 'HttpOnly'];
+  if (isHttps) {
+    attrs.push('Secure', 'SameSite=None', 'Partitioned');
+  } else {
+    attrs.push('SameSite=Lax');
+  }
+  res.setHeader('Set-Cookie', attrs.join('; '));
+}
+
+function getAuthenticatedCustomer(req: Request): Customer | null {
+  const cookies = parseCookies(req);
+  const rawToken = cookies[CUSTOMER_COOKIE_NAME];
+  if (!rawToken) return null;
+  const tokenHash = hashSessionToken(rawToken);
+  const now = Date.now();
+  const sess = db.customerSessions.find((s) => s.tokenHash === tokenHash && s.expiresAt > now);
+  if (!sess) return null;
+  return db.customers.find((c) => c.id === sess.customerId) ?? null;
+}
+
+function mergeCustomerFavorites(customer: Customer, incoming: unknown): number[] {
+  const validIds = new Set(db.products.map((p) => p.id));
+  const current = Array.isArray(customer.favoriteProductIds) ? customer.favoriteProductIds : [];
+  const merged = new Set<number>(current.filter((id) => validIds.has(id)));
+  if (Array.isArray(incoming)) {
+    for (const item of incoming) {
+      const id = Number(item);
+      if (Number.isInteger(id) && validIds.has(id)) {
+        merged.add(id);
+      }
+    }
+  }
+  customer.favoriteProductIds = Array.from(merged).slice(0, 200);
+  return customer.favoriteProductIds;
+}
 
 function normalizeDigits(input: string): string {
   const persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -513,6 +737,8 @@ function sanitizePublicSettings(s: SiteSettings): Partial<SiteSettings> {
     gridColumnsMobile: s.gridColumnsMobile,
     instagramUrl: s.instagramUrl,
     telegramUrl: s.telegramUrl,
+    rubikaUrl: s.rubikaUrl,
+    eitaaUrl: s.eitaaUrl,
     whatsappNumber: s.whatsappNumber,
   };
 }
@@ -592,6 +818,14 @@ async function sendSmtpEmailIfConfigured(order: Order, settings: SiteSettings): 
         `عروس: ${order.brideName}`,
         `مکان مراسم: ${order.venue}`,
         `تاریخ و ساعت: ${order.eventDate} - ${order.eventTime}`,
+        ...(order.noChildren ? ['گزینه اضافی: ورود کودکان ممنوع'] : []),
+        ...(order.rsvpNotice
+          ? [
+              `گزینه اضافی: میهمان در صورت امکان نداشتن حضور، تا ۳ روز قبل از مراسم اطلاع دهد${
+                order.rsvpPhone ? ` (شماره چاپ روی کارت: ${order.rsvpPhone})` : ''
+              }`,
+            ]
+          : []),
       ].join('\r\n');
 
       socket.on('data', (chunk) => {
@@ -675,7 +909,15 @@ async function sendIranianSmsIfConfigured(order: Order, settings: SiteSettings):
     return;
   }
 
-  const smsText = `سفارش جدید گالری هیراد\nکد پیگیری: ${order.trackingCode}\nکارت: ${order.productName}\nتعداد: ${order.quantity}\nمشتری: ${order.customerPhone}`;
+  const extraSmsLines = [
+    order.noChildren ? 'ورود کودکان ممنوع' : '',
+    order.rsvpNotice
+      ? `اطلاع عدم حضور تا ۳ روز قبل${order.rsvpPhone ? `: ${order.rsvpPhone}` : ''}`
+      : '',
+  ].filter(Boolean);
+  const smsText =
+    `سفارش جدید گالری هیراد\nکد پیگیری: ${order.trackingCode}\nکارت: ${order.productName}\nتعداد: ${order.quantity}\nمشتری: ${order.customerPhone}` +
+    (extraSmsLines.length > 0 ? `\nگزینه‌ها: ${extraSmsLines.join(' | ')}` : '');
 
   try {
     let endpoint = '';
@@ -744,6 +986,95 @@ function escapeCsvCell(val: string | number): string {
   return `"${str.replaceAll('"', '""')}"`;
 }
 
+function escapeXml(val: string): string {
+  return String(val ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+}
+
+function sanitizeSlug(raw: string, fallback: string): string {
+  const cleaned = normalizeDigits(raw)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\-_]+/gu, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 120);
+  return cleaned || fallback;
+}
+
+function extractCardCodeFromFilename(filename: string): string {
+  const base = path.basename(filename);
+  const withoutExt = base.replace(/\.(jpe?g|png|webp)$/i, '');
+  const normalized = normalizeDigits(withoutExt).trim();
+  const match = /^([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)(?:[_\-\s]+(?:[0-9]{1,2}|front|back|main|side|open|cover))?$/i.exec(
+    normalized
+  );
+  if (match) {
+    // Prefer exact card code match if full stem matches a product first (handled by caller)
+    return match[1].toUpperCase();
+  }
+  return normalized.toUpperCase();
+}
+
+function isPrivateOrReservedIp(ip: string): boolean {
+  if (net.isIPv4(ip)) {
+    const parts = ip.split('.').map(Number);
+    if (parts[0] === 10 || parts[0] === 127 || parts[0] === 0) return true;
+    if (parts[0] === 169 && parts[1] === 254) return true;
+    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
+    if (parts[0] === 192 && parts[1] === 168) return true;
+    if (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127) return true;
+    if (parts[0] >= 224) return true;
+    return false;
+  }
+  if (net.isIPv6(ip)) {
+    const lower = ip.toLowerCase();
+    if (lower === '::1' || lower === '::') return true;
+    if (lower.startsWith('fc') || lower.startsWith('fd') || lower.startsWith('fe80')) return true;
+    if (lower.startsWith('::ffff:')) {
+      const mapped = lower.slice(7);
+      if (net.isIPv4(mapped)) return isPrivateOrReservedIp(mapped);
+    }
+    return false;
+  }
+  return true;
+}
+
+async function validateSafeAiBaseUrl(rawUrl: string): Promise<string> {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch {
+    throw new Error('آدرس Base URL هوش مصنوعی معتبر نیست.');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('برای امنیت بیشتر، Base URL هوش مصنوعی باید با https:// شروع شود.');
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error('Base URL نباید شامل نام کاربری یا رمز عبور باشد.');
+  }
+  const hostname = parsed.hostname.toLowerCase();
+  if (
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    hostname.endsWith('.local') ||
+    hostname.endsWith('.internal')
+  ) {
+    throw new Error('آدرس Base URL مجاز نیست.');
+  }
+  if (net.isIP(hostname) && isPrivateOrReservedIp(hostname)) {
+    throw new Error('اتصال به آدرس‌های داخلی یا خصوصی مجاز نیست.');
+  }
+  const lookups = await dns.lookup(hostname, { all: true });
+  if (!lookups.length || lookups.some((entry) => isPrivateOrReservedIp(entry.address))) {
+    throw new Error('آدرس سرور هوش مصنوعی به یک شبکه غیرمجاز اشاره می‌کند.');
+  }
+  return parsed.toString().replace(/\/+$/, '');
+}
+
 async function bootstrapServer() {
   const app = express();
   app.use(express.json({ limit: '10mb' }));
@@ -771,7 +1102,9 @@ async function bootstrapServer() {
     const featuredOnly = req.query.featured === '1';
     const newOnly = req.query.new === '1';
 
-    let items = db.products.filter((p) => p.isActive);
+    let items = db.products.filter(
+      (p) => p.isActive && p.stockStatus === 'in_stock' && p.stockCount > 0
+    );
 
     if (q) {
       items = items.filter(
@@ -818,7 +1151,11 @@ async function bootstrapServer() {
   app.get('/api/products/:idOrCode', (req, res) => {
     const key = String(req.params.idOrCode);
     const product = db.products.find(
-      (p) => p.isActive && (String(p.id) === key || p.code.toLowerCase() === key.toLowerCase())
+      (p) =>
+        p.isActive &&
+        p.stockStatus === 'in_stock' &&
+        p.stockCount > 0 &&
+        (String(p.id) === key || p.code.toLowerCase() === key.toLowerCase())
     );
     if (!product) {
       res.status(404).json({ error: 'کارت دعوت مورد نظر یافت نشد.' });
@@ -839,13 +1176,16 @@ async function bootstrapServer() {
     const eventDate = normalizeDigits(String(body.eventDate ?? '')).trim();
     const eventTime = normalizeDigits(String(body.eventTime ?? '')).trim();
     const notes = String(body.notes ?? '').trim().slice(0, 500);
+    const noChildren = Boolean(body.noChildren);
+    const rsvpNotice = Boolean(body.rsvpNotice);
+    const rsvpPhone = rsvpNotice ? normalizeDigits(String(body.rsvpPhone ?? '')).trim() : '';
 
     const product = db.products.find((p) => p.id === productId && p.isActive);
     if (!product) {
       res.status(404).json({ error: 'محصول انتخاب‌شده معتبر نیست یا در دسترس نمی‌باشد.' });
       return;
     }
-    if (product.stockStatus === 'out_of_stock') {
+    if (product.stockStatus !== 'in_stock' || product.stockCount <= 0) {
       res.status(400).json({ error: 'این مدل در حال حاضر ناموجود است.' });
       return;
     }
@@ -867,6 +1207,12 @@ async function bootstrapServer() {
       res.status(400).json({ error: 'مکان، تاریخ و ساعت برگزاری مجلس را به صورت کامل وارد کنید.' });
       return;
     }
+    if (rsvpNotice && !/^0\d{7,11}$/.test(rsvpPhone)) {
+      res.status(400).json({
+        error: 'لطفاً شماره تلفن معتبری برای اطلاع‌رسانی عدم حضور (چاپ روی کارت) وارد کنید.',
+      });
+      return;
+    }
 
     // Find or auto-create customer profile by phone number
     let customer = db.customers.find((c) => c.phone === customerPhone);
@@ -878,9 +1224,11 @@ async function bootstrapServer() {
         phone: customerPhone,
         primaryName: `${groomName} و ${brideName}`,
         createdAt: now,
+        favoriteProductIds: [],
       };
       db.customers.push(customer);
     }
+    const favoriteProductIds = mergeCustomerFavorites(customer, body.favoriteProductIds);
 
     // Generate unique tracking code HRD-XXXXXX
     let trackingCode = '';
@@ -907,13 +1255,16 @@ async function bootstrapServer() {
       eventDate,
       eventTime,
       notes,
+      noChildren,
+      rsvpNotice,
+      rsvpPhone,
       status: 'pending',
       createdAt: now,
       updatedAt: now,
     };
 
     db.orders.unshift(newOrder);
-    saveDb(db);
+    issueCustomerSession(req, res, customer);
 
     // Fire email & SMS asynchronously without blocking or failing order persistence
     void sendSmtpEmailIfConfigured(newOrder, db.settings);
@@ -921,9 +1272,90 @@ async function bootstrapServer() {
 
     res.status(201).json({
       order: newOrder,
+      customer: {
+        phone: customer.phone,
+        primaryName: customer.primaryName,
+      },
+      favoriteProductIds,
       message:
-        'سفارش شما با موفقیت ثبت شد. کارشناسان گالری هیراد برای هماهنگی با شما تماس خواهند گرفت. پرداخت هزینه به صورت حضوری انجام می‌شود.',
+        'سفارش شما با موفقیت ثبت شد و شماره شما برای پیگیری آسان و ذخیره علاقه‌مندی‌ها در سیستم ثبت گردید. پرداخت هزینه به صورت حضوری انجام می‌شود.',
     });
+  });
+
+  // Customer auto-session status & favorites
+  app.get('/api/customer/me', (req, res) => {
+    const customer = getAuthenticatedCustomer(req);
+    if (!customer) {
+      res.json({ authenticated: false, orders: [], favoriteProductIds: [] });
+      return;
+    }
+    const customerOrders = db.orders.filter((o) => o.customerPhone === customer.phone);
+    res.json({
+      authenticated: true,
+      customer: {
+        phone: customer.phone,
+        primaryName: customer.primaryName,
+        totalOrders: customerOrders.length,
+      },
+      orders: customerOrders,
+      favoriteProductIds: Array.isArray(customer.favoriteProductIds)
+        ? customer.favoriteProductIds
+        : [],
+    });
+  });
+
+  app.post('/api/customer/logout', (req, res) => {
+    if (!isSameOriginMutation(req)) {
+      res.status(403).json({ error: 'درخواست نامعتبر است.' });
+      return;
+    }
+    clearCustomerCookie(req, res);
+    res.json({ message: 'از حساب کاربری خود خارج شدید.' });
+  });
+
+  app.post('/api/customer/favorites/toggle', (req, res) => {
+    if (!isSameOriginMutation(req)) {
+      res.status(403).json({ error: 'درخواست نامعتبر است.' });
+      return;
+    }
+    const customer = getAuthenticatedCustomer(req);
+    if (!customer) {
+      res.status(401).json({ error: 'برای ذخیره در حساب کاربری، وارد شوید.' });
+      return;
+    }
+    const productId = Number(req.body?.productId);
+    if (!Number.isInteger(productId) || !db.products.some((p) => p.id === productId)) {
+      res.status(400).json({ error: 'محصول معتبر نیست.' });
+      return;
+    }
+    const current = Array.isArray(customer.favoriteProductIds) ? [...customer.favoriteProductIds] : [];
+    const idx = current.indexOf(productId);
+    let liked = false;
+    if (idx >= 0) {
+      current.splice(idx, 1);
+      liked = false;
+    } else {
+      current.unshift(productId);
+      liked = true;
+    }
+    customer.favoriteProductIds = current.slice(0, 200);
+    saveDb(db);
+    res.json({ liked, favoriteProductIds: customer.favoriteProductIds });
+  });
+
+  app.post('/api/customer/favorites/sync', (req, res) => {
+    if (!isSameOriginMutation(req)) {
+      res.status(403).json({ error: 'درخواست نامعتبر است.' });
+      return;
+    }
+    const customer = getAuthenticatedCustomer(req);
+    if (!customer) {
+      res.status(401).json({ error: 'احراز هویت نشده است.' });
+      return;
+    }
+    const merged = mergeCustomerFavorites(customer, req.body?.productIds);
+    saveDb(db);
+    res.json({ favoriteProductIds: merged });
   });
 
   // Customer "My Orders" verified lookup (phone + any of their tracking codes)
@@ -958,12 +1390,29 @@ async function bootstrapServer() {
       return;
     }
 
+    let customer = db.customers.find((c) => c.phone === phone);
+    if (!customer) {
+      db.counters.customer += 1;
+      customer = {
+        id: db.counters.customer,
+        phone,
+        primaryName: `${customerOrders[0].groomName} و ${customerOrders[0].brideName}`,
+        createdAt: new Date().toISOString(),
+        favoriteProductIds: [],
+      };
+      db.customers.push(customer);
+    }
+    const favoriteProductIds = mergeCustomerFavorites(customer, req.body?.favoriteProductIds);
+    issueCustomerSession(req, res, customer);
+
     res.json({
       customer: {
         phone,
+        primaryName: customer.primaryName,
         totalOrders: customerOrders.length,
       },
       orders: customerOrders,
+      favoriteProductIds,
     });
   });
 
@@ -1231,7 +1680,7 @@ async function bootstrapServer() {
       images:
         images.length > 0
           ? images
-          : ['/src/assets/images/card_square_cotton_foil_1796808585828.jpg'],
+          : [],
       createdAt: new Date().toISOString(),
     };
 
@@ -1273,10 +1722,9 @@ async function bootstrapServer() {
       isActive: typeof b.isActive === 'boolean' ? b.isActive : existing.isActive,
       isFeatured: typeof b.isFeatured === 'boolean' ? b.isFeatured : existing.isFeatured,
       isNew: typeof b.isNew === 'boolean' ? b.isNew : existing.isNew,
-      images:
-        Array.isArray(b.images) && b.images.length > 0
-          ? b.images.map((x: unknown) => String(x)).filter(Boolean)
-          : existing.images,
+      images: Array.isArray(b.images)
+        ? b.images.map((x: unknown) => String(x)).filter(Boolean)
+        : existing.images,
       features: Array.isArray(b.features)
         ? b.features.map((x: unknown) => String(x).trim()).filter(Boolean)
         : existing.features,
@@ -1415,25 +1863,37 @@ async function bootstrapServer() {
       'مکان مجلس',
       'تاریخ مجلس',
       'ساعت مجلس',
+      'گزینه‌های اضافی',
+      'شماره اطلاع‌رسانی عدم حضور',
       'وضعیت',
       'تاریخ ثبت',
     ];
-    const rows = db.orders.map((o) => [
-      o.trackingCode,
-      o.productName,
-      o.productCode,
-      o.quantity,
-      o.unitPrice,
-      o.totalPrice,
-      o.customerPhone,
-      o.groomName,
-      o.brideName,
-      o.venue,
-      o.eventDate,
-      o.eventTime,
-      statusLabels[o.status] ?? o.status,
-      new Intl.DateTimeFormat('fa-IR').format(new Date(o.createdAt)),
-    ]);
+    const rows = db.orders.map((o) => {
+      const extras = [
+        o.noChildren ? 'ورود کودکان ممنوع' : '',
+        o.rsvpNotice ? 'اطلاع‌رسانی عدم حضور تا ۳ روز قبل' : '',
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      return [
+        o.trackingCode,
+        o.productName,
+        o.productCode,
+        o.quantity,
+        o.unitPrice,
+        o.totalPrice,
+        o.customerPhone,
+        o.groomName,
+        o.brideName,
+        o.venue,
+        o.eventDate,
+        o.eventTime,
+        extras,
+        o.rsvpNotice ? o.rsvpPhone ?? '' : '',
+        statusLabels[o.status] ?? o.status,
+        new Intl.DateTimeFormat('fa-IR').format(new Date(o.createdAt)),
+      ];
+    });
 
     const csv =
       '\uFEFF' +
@@ -1469,6 +1929,355 @@ async function bootstrapServer() {
     res.json({ customers: list });
   });
 
+  // ---------------- PUBLIC ARTICLES & SITEMAP ----------------
+  app.get('/api/articles', (_req, res) => {
+    const items = db.articles
+      .filter((a) => a.isPublished)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    res.json({ articles: items });
+  });
+
+  app.get('/api/articles/:slug', (req, res) => {
+    const slug = String(req.params.slug);
+    const article = db.articles.find((a) => a.isPublished && a.slug === slug);
+    if (!article) {
+      res.status(404).json({ error: 'مقاله مورد نظر یافت نشد.' });
+      return;
+    }
+    res.json({ article });
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    const host = req.get('x-forwarded-host') || req.get('host') || `localhost:${PORT}`;
+    const proto = req.get('x-forwarded-proto') || req.protocol || 'https';
+    const base = `${proto}://${host}`;
+    const nowDate = new Date().toISOString().slice(0, 10);
+
+    const urls: Array<{ loc: string; priority: string; lastmod: string }> = [
+      { loc: `${base}/`, priority: '1.0', lastmod: nowDate },
+      { loc: `${base}/#/gallery`, priority: '0.9', lastmod: nowDate },
+      { loc: `${base}/#/categories`, priority: '0.8', lastmod: nowDate },
+      { loc: `${base}/#/articles`, priority: '0.8', lastmod: nowDate },
+      { loc: `${base}/#/terms`, priority: '0.5', lastmod: nowDate },
+      { loc: `${base}/#/about`, priority: '0.5', lastmod: nowDate },
+      { loc: `${base}/#/contact`, priority: '0.6', lastmod: nowDate },
+    ];
+
+    for (const a of db.articles.filter((x) => x.isPublished)) {
+      urls.push({
+        loc: `${base}/#/articles?slug=${encodeURIComponent(a.slug)}`,
+        priority: '0.7',
+        lastmod: (a.updatedAt || a.createdAt || nowDate).slice(0, 10),
+      });
+    }
+
+    const xml =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      urls
+        .map(
+          (u) =>
+            `  <url><loc>${escapeXml(u.loc)}</loc><lastmod>${escapeXml(u.lastmod)}</lastmod><priority>${u.priority}</priority></url>`
+        )
+        .join('\n') +
+      '\n</urlset>';
+
+    res.type('application/xml; charset=utf-8').send(xml);
+  });
+
+  // ---------------- ADMIN BATCH UPLOAD BY CARD CODE ----------------
+  app.post('/api/admin/upload-by-code', requireAdmin, (req, res) => {
+    const filename = String(req.body?.filename ?? '').trim();
+    const dataUrl = String(req.body?.dataUrl ?? '');
+    const replacePrimary = Boolean(req.body?.replacePrimary);
+
+    if (!filename) {
+      res.status(400).json({ error: 'نام فایل مشخص نیست.' });
+      return;
+    }
+
+    const rawStem = normalizeDigits(
+      path.basename(filename).replace(/\.(jpe?g|png|webp)$/i, '')
+    )
+      .trim()
+      .toUpperCase();
+    const extracted = extractCardCodeFromFilename(filename);
+
+    const product =
+      db.products.find((p) => p.code.toUpperCase() === rawStem) ||
+      db.products.find((p) => p.code.toUpperCase() === extracted);
+
+    if (!product) {
+      res.status(404).json({
+        matched: false,
+        filename,
+        extractedCode: extracted,
+        error: `کارتی با کد «${extracted}» در سایت یافت نشد.`,
+      });
+      return;
+    }
+
+    const match = /^data:image\/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+    if (!match) {
+      res.status(400).json({ error: 'فرمت تصویر مجاز نیست. فقط JPG، PNG یا WEBP مجاز است.' });
+      return;
+    }
+
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length === 0 || buffer.length > 5 * 1024 * 1024) {
+      res.status(400).json({ error: 'حجم تصویر باید حداکثر ۵ مگابایت باشد.' });
+      return;
+    }
+
+    const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    const isPng =
+      buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+    const isWebp =
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+
+    if (!isJpeg && !isPng && !isWebp) {
+      res.status(400).json({ error: 'محتوای فایل تصویر معتبر نیست.' });
+      return;
+    }
+
+    const ext = isPng ? 'png' : isWebp ? 'webp' : 'jpg';
+    const safeCode = product.code.replace(/[^A-Za-z0-9_-]/g, '');
+    const fileName = `card_${safeCode}_${Date.now()}_${crypto.randomBytes(3).toString('hex')}.${ext}`;
+    const targetPath = path.resolve(UPLOADS_DIR, fileName);
+    if (!targetPath.startsWith(UPLOADS_DIR + path.sep)) {
+      res.status(400).json({ error: 'مسیر فایل نامعتبر است.' });
+      return;
+    }
+
+    fs.writeFileSync(targetPath, buffer);
+    const url = `/uploads/${fileName}`;
+
+    if (replacePrimary) {
+      product.images = [url, ...product.images.filter((img) => img !== url)];
+    } else if (!product.images.includes(url)) {
+      product.images = [...product.images, url];
+    }
+    saveDb(db);
+
+    res.status(201).json({
+      matched: true,
+      filename,
+      productId: product.id,
+      productCode: product.code,
+      productName: product.name,
+      url,
+    });
+  });
+
+  // ---------------- ADMIN ARTICLES & AI GENERATOR ----------------
+  app.get('/api/admin/articles', requireAdmin, (_req, res) => {
+    const items = [...db.articles].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    res.json({ articles: items });
+  });
+
+  app.post('/api/admin/articles', requireAdmin, (req, res) => {
+    const b = req.body ?? {};
+    const title = String(b.title ?? '').trim();
+    const content = String(b.content ?? '').trim();
+    if (title.length < 3 || content.length < 10) {
+      res.status(400).json({ error: 'عنوان و متن مقاله الزامی است.' });
+      return;
+    }
+    const now = new Date().toISOString();
+    const id = ++db.counters.article;
+    let slug = sanitizeSlug(String(b.slug || title), `article-${id}`);
+    if (db.articles.some((a) => a.slug === slug)) {
+      slug = `${slug}-${id}`;
+    }
+    const coverRaw = String(b.coverImage ?? '').trim();
+    const coverImage =
+      coverRaw.startsWith('/') || /^https?:\/\//i.test(coverRaw) ? coverRaw : '';
+
+    const article: Article = {
+      id,
+      title: title.slice(0, 200),
+      slug,
+      category: String(b.category ?? 'راهنمای خرید').trim().slice(0, 80) || 'راهنمای خرید',
+      metaDescription: String(b.metaDescription ?? '').trim().slice(0, 240),
+      keywords: String(b.keywords ?? '').trim().slice(0, 240),
+      excerpt: String(b.excerpt ?? '').trim().slice(0, 400),
+      content: content.slice(0, 50000),
+      coverImage,
+      readingMinutes: Math.max(1, Math.min(60, Number(b.readingMinutes) || 4)),
+      isPublished: b.isPublished !== false,
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.articles.unshift(article);
+    saveDb(db);
+    res.status(201).json({ article });
+  });
+
+  app.put('/api/admin/articles/:id', requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    const idx = db.articles.findIndex((a) => a.id === id);
+    if (idx === -1) {
+      res.status(404).json({ error: 'مقاله یافت نشد.' });
+      return;
+    }
+    const existing = db.articles[idx];
+    const b = req.body ?? {};
+    const title = String(b.title ?? existing.title).trim();
+    const content = String(b.content ?? existing.content).trim();
+    if (title.length < 3 || content.length < 10) {
+      res.status(400).json({ error: 'عنوان و متن مقاله الزامی است.' });
+      return;
+    }
+    let slug = sanitizeSlug(String(b.slug || existing.slug), `article-${id}`);
+    if (db.articles.some((a) => a.id !== id && a.slug === slug)) {
+      slug = `${slug}-${id}`;
+    }
+    const coverRaw = String(b.coverImage ?? existing.coverImage).trim();
+    const coverImage =
+      coverRaw === '' || coverRaw.startsWith('/') || /^https?:\/\//i.test(coverRaw)
+        ? coverRaw
+        : existing.coverImage;
+
+    const updated: Article = {
+      ...existing,
+      title: title.slice(0, 200),
+      slug,
+      category: String(b.category ?? existing.category).trim().slice(0, 80) || existing.category,
+      metaDescription: String(b.metaDescription ?? existing.metaDescription).trim().slice(0, 240),
+      keywords: String(b.keywords ?? existing.keywords).trim().slice(0, 240),
+      excerpt: String(b.excerpt ?? existing.excerpt).trim().slice(0, 400),
+      content: content.slice(0, 50000),
+      coverImage,
+      readingMinutes: Math.max(1, Math.min(60, Number(b.readingMinutes) || existing.readingMinutes)),
+      isPublished: typeof b.isPublished === 'boolean' ? b.isPublished : existing.isPublished,
+      updatedAt: new Date().toISOString(),
+    };
+    db.articles[idx] = updated;
+    saveDb(db);
+    res.json({ article: updated });
+  });
+
+  app.delete('/api/admin/articles/:id', requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    const before = db.articles.length;
+    db.articles = db.articles.filter((a) => a.id !== id);
+    if (db.articles.length === before) {
+      res.status(404).json({ error: 'مقاله یافت نشد.' });
+      return;
+    }
+    saveDb(db);
+    res.json({ message: 'مقاله با موفقیت حذف شد.' });
+  });
+
+  app.post('/api/admin/ai/generate-article', requireAdmin, async (req, res) => {
+    const topic = String(req.body?.topic ?? '').trim().slice(0, 300);
+    const tone = String(req.body?.tone ?? 'guide');
+    const length = String(req.body?.length ?? 'medium');
+
+    if (topic.length < 3) {
+      res.status(400).json({ error: 'لطفاً موضوع یا کلیدواژه مقاله را وارد کنید.' });
+      return;
+    }
+    if (!db.settings.aiApiKey.trim() || !db.settings.aiBaseUrl.trim()) {
+      res.status(400).json({
+        error: 'لطفاً ابتدا Base URL و API Key هوش مصنوعی را در بخش تنظیمات سایت وارد کنید.',
+      });
+      return;
+    }
+
+    let safeBaseUrl: string;
+    try {
+      safeBaseUrl = await validateSafeAiBaseUrl(db.settings.aiBaseUrl);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Base URL نامعتبر است.' });
+      return;
+    }
+
+    const endpoint = safeBaseUrl.endsWith('/chat/completions')
+      ? safeBaseUrl
+      : `${safeBaseUrl}/chat/completions`;
+    const model = db.settings.aiModel.trim() || 'gpt-4o-mini';
+
+    const toneDesc =
+      tone === 'formal' ? 'رسمی و تخصصی' : tone === 'friendly' ? 'صمیمی و روان' : 'راهنمای خرید کاربردی';
+    const lenDesc =
+      length === 'short' ? 'حدود ۴۰۰ کلمه' : length === 'long' ? 'حدود ۹۰۰ تا ۱۲۰۰ کلمه' : 'حدود ۶۵۰ کلمه';
+
+    const systemPrompt =
+      'تو یک نویسنده حرفه‌ای سئو برای فروشگاه ایرانی «گالری کارت دعوت عروسی هیراد» هستی. ' +
+      'فقط یک آبجکت JSON معتبر بدون هیچ متن اضافه برگردان با کلیدهای: ' +
+      'title, slug (فقط حروف انگلیسی کوچک و خط تیره), category, metaDescription (۱۲۰ تا ۱۶۰ کاراکتر فارسی), ' +
+      'keywords (فارسی با ویرگول), excerpt (۲ جمله فارسی), readingMinutes (عدد صحیح), ' +
+      'content (متن کامل مقاله به فارسی؛ از ## برای تیترها، ### برای زیرتیتر و - برای بولت استفاده کن و هیچ تگ HTML ننویس).';
+
+    const userPrompt = `یک مقاله سئو شده با موضوع «${topic}» با لحن ${toneDesc} و طول ${lenDesc} بنویس.`;
+
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        redirect: 'error',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${db.settings.aiApiKey.trim()}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          temperature: 0.7,
+        }),
+      });
+      clearTimeout(timer);
+
+      if (!resp.ok) {
+        res.status(502).json({
+          error: `سرویس هوش مصنوعی پاسخ نامعتبر داد (کد ${resp.status}). کلید API، Base URL و نام مدل را بررسی کنید.`,
+        });
+        return;
+      }
+
+      const json = (await resp.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const rawContent = String(json.choices?.[0]?.message?.content ?? '').trim();
+      if (!rawContent) {
+        res.status(502).json({ error: 'پاسخ خالی از سرویس هوش مصنوعی دریافت شد.' });
+        return;
+      }
+
+      const cleaned = rawContent
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+
+      res.json({
+        article: {
+          title: String(parsed.title ?? topic).slice(0, 200),
+          slug: sanitizeSlug(String(parsed.slug ?? ''), 'hirad-article'),
+          category: String(parsed.category ?? 'راهنمای خرید').slice(0, 80),
+          metaDescription: String(parsed.metaDescription ?? '').slice(0, 240),
+          keywords: String(parsed.keywords ?? '').slice(0, 240),
+          excerpt: String(parsed.excerpt ?? '').slice(0, 400),
+          content: String(parsed.content ?? rawContent).slice(0, 50000),
+          readingMinutes: Math.max(1, Math.min(30, Number(parsed.readingMinutes) || 4)),
+        },
+      });
+    } catch {
+      res.status(502).json({
+        error: 'ارتباط با سرویس هوش مصنوعی برقرار نشد یا خروجی قابل تبدیل به مقاله نبود.',
+      });
+    }
+  });
+
   // ---------------- ADMIN SETTINGS & LOGS ----------------
   app.get('/api/admin/settings', requireAdmin, (_req, res) => {
     res.json({
@@ -1476,6 +2285,8 @@ async function bootstrapServer() {
         ...db.settings,
         smtpPass: db.settings.smtpPass ? '********' : '',
         smsApiKey: db.settings.smsApiKey ? '********' : '',
+        aiApiKey: db.settings.aiApiKey ? '********' : '',
+        hasAiApiKey: Boolean(db.settings.aiApiKey.trim()),
       },
     });
   });
@@ -1499,6 +2310,8 @@ async function bootstrapServer() {
       gridColumnsMobile: b.gridColumnsMobile === 1 ? 1 : 2,
       instagramUrl: String(b.instagramUrl ?? db.settings.instagramUrl).trim(),
       telegramUrl: String(b.telegramUrl ?? db.settings.telegramUrl).trim(),
+      rubikaUrl: String(b.rubikaUrl ?? db.settings.rubikaUrl).trim(),
+      eitaaUrl: String(b.eitaaUrl ?? db.settings.eitaaUrl).trim(),
       whatsappNumber: String(b.whatsappNumber ?? db.settings.whatsappNumber).trim(),
       adminNotifyPhone: normalizeDigits(String(b.adminNotifyPhone ?? db.settings.adminNotifyPhone)),
       adminNotifyEmail: String(b.adminNotifyEmail ?? db.settings.adminNotifyEmail).trim(),
@@ -1519,6 +2332,12 @@ async function bootstrapServer() {
           : db.settings.smsApiKey,
       smsSenderNumber: String(b.smsSenderNumber ?? db.settings.smsSenderNumber).trim(),
       smsPatternCode: String(b.smsPatternCode ?? db.settings.smsPatternCode).trim(),
+      aiBaseUrl: String(b.aiBaseUrl ?? db.settings.aiBaseUrl).trim(),
+      aiModel: String(b.aiModel ?? db.settings.aiModel).trim(),
+      aiApiKey:
+        typeof b.aiApiKey === 'string' && b.aiApiKey !== '********'
+          ? b.aiApiKey.trim()
+          : db.settings.aiApiKey,
     };
 
     db.settings = nextSettings;
@@ -1528,6 +2347,8 @@ async function bootstrapServer() {
         ...db.settings,
         smtpPass: db.settings.smtpPass ? '********' : '',
         smsApiKey: db.settings.smsApiKey ? '********' : '',
+        aiApiKey: db.settings.aiApiKey ? '********' : '',
+        hasAiApiKey: Boolean(db.settings.aiApiKey.trim()),
       },
       message: 'تنظیمات سایت با موفقیت ذخیره شد.',
     });

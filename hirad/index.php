@@ -3,8 +3,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/functions.php';
 
 $pdo = getPDO();
-$newCards = $pdo->query('SELECT * FROM products WHERE is_active = 1 AND is_new = 1 ORDER BY id DESC LIMIT 3')->fetchAll();
-$popularCards = $pdo->query('SELECT * FROM products WHERE is_active = 1 AND is_featured = 1 ORDER BY id DESC LIMIT 3')->fetchAll();
+$newCards = $pdo->query("SELECT * FROM products WHERE is_active = 1 AND stock_status = 'in_stock' AND stock_count > 0 AND is_new = 1 ORDER BY id DESC LIMIT 3")->fetchAll();
+$popularCards = $pdo->query("SELECT * FROM products WHERE is_active = 1 AND stock_status = 'in_stock' AND stock_count > 0 AND is_featured = 1 ORDER BY id DESC LIMIT 3")->fetchAll();
 $shapes = $pdo->query("SELECT * FROM categories WHERE type = 'shape' ORDER BY sort_order ASC")->fetchAll();
 $materials = $pdo->query("SELECT * FROM categories WHERE type = 'material' ORDER BY sort_order ASC")->fetchAll();
 
@@ -54,9 +54,21 @@ require __DIR__ . '/includes/header.php';
   <div class="product-grid cols-3">
     <?php foreach ($newCards as $card): $imgs = getProductImages((int)$card['id']); ?>
       <article class="product-card" data-product-id="<?= (int)$card['id'] ?>">
-        <button type="button" class="card-thumb js-open-product" data-id="<?= (int)$card['id'] ?>">
-          <img src="<?= e($imgs[0] ?? 'assets/images/card_square_cotton_foil_1796808585828.jpg') ?>" alt="<?= e($card['name']) ?>" loading="lazy">
-        </button>
+        <div class="card-thumb-wrap">
+          <button type="button" class="card-thumb js-open-product" data-id="<?= (int)$card['id'] ?>">
+            <?php if (!empty($imgs[0])): ?>
+              <img src="<?= e($imgs[0]) ?>" alt="<?= e($card['name']) ?>" loading="lazy">
+            <?php else: ?>
+              <div class="card-placeholder">
+                <strong><?= e($card['name']) ?></strong>
+                <span>کد <?= e($card['code']) ?></span>
+              </div>
+            <?php endif; ?>
+          </button>
+          <button type="button" class="like-btn js-like-btn" data-id="<?= (int)$card['id'] ?>" aria-label="پسندیدن کارت" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </button>
+        </div>
         <div class="card-body">
           <div class="meta-line"><?= e($card['material_name']) ?> · <?= e($card['shape_name']) ?> · <?= e($card['code']) ?></div>
           <h3><button type="button" class="js-open-product" data-id="<?= (int)$card['id'] ?>"><?= e($card['name']) ?></button></h3>
@@ -115,10 +127,22 @@ require __DIR__ . '/includes/header.php';
   </div>
   <div class="product-grid cols-3">
     <?php foreach ($popularCards as $card): $imgs = getProductImages((int)$card['id']); ?>
-      <article class="product-card">
-        <button type="button" class="card-thumb js-open-product" data-id="<?= (int)$card['id'] ?>">
-          <img src="<?= e($imgs[0] ?? 'assets/images/card_velvet_gold_arch_1796808585589.jpg') ?>" alt="<?= e($card['name']) ?>" loading="lazy">
-        </button>
+      <article class="product-card" data-product-id="<?= (int)$card['id'] ?>">
+        <div class="card-thumb-wrap">
+          <button type="button" class="card-thumb js-open-product" data-id="<?= (int)$card['id'] ?>">
+            <?php if (!empty($imgs[0])): ?>
+              <img src="<?= e($imgs[0]) ?>" alt="<?= e($card['name']) ?>" loading="lazy">
+            <?php else: ?>
+              <div class="card-placeholder">
+                <strong><?= e($card['name']) ?></strong>
+                <span>کد <?= e($card['code']) ?></span>
+              </div>
+            <?php endif; ?>
+          </button>
+          <button type="button" class="like-btn js-like-btn" data-id="<?= (int)$card['id'] ?>" aria-label="پسندیدن کارت" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </button>
+        </div>
         <div class="card-body">
           <div class="meta-line"><?= e($card['material_name']) ?> · <?= e($card['shape_name']) ?> · <?= e($card['code']) ?></div>
           <h3><button type="button" class="js-open-product" data-id="<?= (int)$card['id'] ?>"><?= e($card['name']) ?></button></h3>

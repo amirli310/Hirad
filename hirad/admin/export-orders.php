@@ -16,13 +16,20 @@ header('Content-Disposition: attachment; filename="hirad-orders.csv"');
 
 $out = fopen('php://output', 'w');
 fwrite($out, "\xEF\xBB\xBF");
-fputcsv($out, ['کد پیگیری', 'نام کارت', 'کد محصول', 'تعداد', 'قیمت واحد', 'مبلغ تخمینی', 'تلفن مشتری', 'داماد', 'عروس', 'مکان مجلس', 'تاریخ مجلس', 'ساعت', 'وضعیت']);
+fputcsv($out, ['کد پیگیری', 'نام کارت', 'کد محصول', 'تعداد', 'قیمت واحد', 'مبلغ تخمینی', 'تلفن مشتری', 'داماد', 'عروس', 'مکان مجلس', 'تاریخ مجلس', 'ساعت', 'گزینه‌های اضافی', 'شماره اطلاع‌رسانی عدم حضور', 'وضعیت']);
 
 foreach ($rows as $r) {
     $safe = static function ($v): string {
         $s = (string)$v;
         return preg_match('/^[=+\-@\t\r]/', $s) ? "'" . $s : $s;
     };
+    $extras = [];
+    if (!empty($r['no_children'])) {
+        $extras[] = 'ورود کودکان ممنوع';
+    }
+    if (!empty($r['rsvp_notice'])) {
+        $extras[] = 'اطلاع‌رسانی عدم حضور تا ۳ روز قبل';
+    }
     fputcsv($out, [
         $safe($r['tracking_code']),
         $safe($r['product_name']),
@@ -36,6 +43,8 @@ foreach ($rows as $r) {
         $safe($r['venue']),
         $safe($r['event_date']),
         $safe($r['event_time']),
+        $safe(implode(' | ', $extras)),
+        $safe(!empty($r['rsvp_notice']) ? (string)($r['rsvp_phone'] ?? '') : ''),
         $safe(orderStatusLabel((string)$r['status'])),
     ]);
 }
