@@ -1,0 +1,694 @@
+import { Check, Clock, Mail, MapPin, Phone, Search, Send } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import type { AppRoute, CategoryItem, Order, OrderStatus, Product, SiteSettings } from '../types.ts';
+import {
+  ORDER_STATUS_LABELS,
+  ORDER_STATUS_STYLES,
+  formatPersianDate,
+  formatPersianNumber,
+  formatToman,
+  normalizeDigits,
+  toPersianDigits,
+} from '../utils/format.ts';
+
+interface CategoriesViewProps {
+  categories: CategoryItem[];
+  products: Product[];
+  onPickShape: (shape: string) => void;
+  onPickMaterial: (material: string) => void;
+}
+
+export function CategoriesView({
+  categories,
+  products,
+  onPickShape,
+  onPickMaterial,
+}: CategoriesViewProps) {
+  const [tab, setTab] = useState<'shape' | 'material'>('shape');
+  const shapes = categories.filter((c) => c.type === 'shape');
+  const materials = categories.filter((c) => c.type === 'material');
+  const list = tab === 'shape' ? shapes : materials;
+
+  return (
+    <section className="mx-auto max-w-[1280px] px-5 py-12 lg:px-8">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#E8DCC8] pb-6 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-medium text-[#B89B62]">طبقه‌بندی تخصصی گالری</p>
+          <h1 className="mt-1.5 text-2xl font-bold text-[#3B2E23] md:text-3xl">
+            دسته‌بندی کارت‌های دعوت عروسی
+          </h1>
+        </div>
+
+        <div className="inline-flex border border-[#E8DCC8] bg-[#FFFCF6] p-1">
+          <button
+            type="button"
+            onClick={() => setTab('shape')}
+            className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold transition-colors ${
+              tab === 'shape' ? 'bg-[#B89B62] text-white' : 'text-[#6D5844] hover:text-[#3B2E23]'
+            }`}
+          >
+            بر اساس شکل کارت
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('material')}
+            className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold transition-colors ${
+              tab === 'material' ? 'bg-[#B89B62] text-white' : 'text-[#6D5844] hover:text-[#3B2E23]'
+            }`}
+          >
+            بر اساس جنس کارت
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {list.map((cat) => {
+          const matched = products.filter((p) =>
+            tab === 'shape' ? p.shape === cat.name : p.material === cat.name
+          );
+          const previewImg = matched[0]?.images[0];
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => (tab === 'shape' ? onPickShape(cat.name) : onPickMaterial(cat.name))}
+              className="group flex flex-col border border-[#E8DCC8] bg-[#FFFFFF] text-right transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B89B62]"
+            >
+              <div className="aspect-[16/10] w-full overflow-hidden bg-[#F8F3E9]">
+                {previewImg ? (
+                  <img
+                    src={previewImg}
+                    alt={cat.name}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center bg-[#F8F3E9] text-sm font-semibold text-[#6D5844]">
+                    {cat.name}
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="text-lg font-bold text-[#3B2E23]">{cat.name}</h2>
+                    <span className="text-xs text-[#6D5844] tabular-nums">
+                      {formatPersianNumber(matched.length)} مدل
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-xs leading-6 text-[#6D5844]">{cat.description}</p>
+                </div>
+                <span className="mt-5 inline-block text-xs font-semibold text-[#B89B62] group-hover:underline">
+                  مشاهده مدل‌های این دسته
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void }) {
+  const [phone, setPhone] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [orders, setOrders] = useState<Order[] | null>(null);
+
+  const handleLookup = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/my-orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone: normalizeDigits(phone),
+          verificationCode: normalizeDigits(verificationCode),
+        }),
+      });
+      const data = (await res.json()) as { orders?: Order[]; error?: string };
+      if (!res.ok || !data.orders) {
+        throw new Error(data.error || 'اطلاعات وارد شده یافت نشد.');
+      }
+      setOrders(data.orders);
+    } catch (err) {
+      setOrders(null);
+      setError(err instanceof Error ? err.message : 'خطا در بازیابی سفارش‌ها');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-[1100px] px-5 py-12 lg:px-8">
+      <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6 md:p-8">
+        <h1 className="text-2xl font-bold text-[#3B2E23]">سفارش‌های من</h1>
+        <p className="mt-2 text-xs leading-6 text-[#6D5844]">
+          برای مشاهده سوابق سفارش‌های خود، شماره تلفن همراه و یکی از کدهای پیگیری دریافتی خود را وارد کنید.
+        </p>
+
+        <form onSubmit={handleLookup} className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <label htmlFor="my-phone" className="block text-xs font-semibold text-[#3B2E23]">
+              شماره تلفن همراه
+            </label>
+            <input
+              id="my-phone"
+              type="tel"
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+              className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+            />
+          </div>
+
+          <div className="md:col-span-5">
+            <label htmlFor="my-code" className="block text-xs font-semibold text-[#3B2E23]">
+              کد پیگیری (جهت تأیید هویت)
+            </label>
+            <input
+              id="my-code"
+              type="text"
+              required
+              value={verificationCode}
+              onChange={(e) => setVerificationCode(e.target.value)}
+              placeholder="مثلاً HRD-482190"
+              className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+            />
+          </div>
+
+          <div className="flex items-end md:col-span-2">
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex min-h-[44px] w-full items-center justify-center bg-[#B89B62] px-4 text-xs font-semibold text-white hover:bg-[#a38751] disabled:opacity-60"
+            >
+              {loading ? 'در حال بررسی...' : 'مشاهده سوابق'}
+            </button>
+          </div>
+        </form>
+
+        {error && (
+          <div className="mt-4 border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs text-[#8E3E3B]">
+            {error}
+          </div>
+        )}
+      </div>
+
+      {orders && (
+        <div className="mt-8 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-[#3B2E23]">
+              فهرست سفارش‌های ثبت‌شده ({formatPersianNumber(orders.length)} سفارش)
+            </h2>
+            <p className="text-xs text-[#6D5844]">پرداخت به صورت حضوری انجام می‌شود</p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4">
+            {orders.map((ord) => (
+              <div key={ord.id} className="border border-[#E8DCC8] bg-[#FFFFFF] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCC8] pb-3.5">
+                  <div className="flex items-center gap-3 text-xs">
+                    <span className="font-bold text-[#3B2E23] tabular-nums">{ord.trackingCode}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#6D5844]">ثبت در {formatPersianDate(ord.createdAt)}</span>
+                  </div>
+                  <span
+                    className={`border px-3 py-1 text-xs font-semibold ${ORDER_STATUS_STYLES[ord.status]}`}
+                  >
+                    {ORDER_STATUS_LABELS[ord.status]}
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-4 text-xs md:grid-cols-5">
+                  <div>
+                    <span className="block text-[#6D5844]">نام کارت</span>
+                    <span className="mt-1 block font-semibold text-[#3B2E23]">{ord.productName}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[#6D5844]">کد محصول</span>
+                    <span className="mt-1 block font-semibold text-[#3B2E23] tabular-nums">
+                      {ord.productCode}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[#6D5844]">تعداد</span>
+                    <span className="mt-1 block font-semibold text-[#3B2E23] tabular-nums">
+                      {formatPersianNumber(ord.quantity)} عدد
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[#6D5844]">تاریخ مجلس</span>
+                    <span className="mt-1 block font-semibold text-[#3B2E23] tabular-nums">
+                      {toPersianDigits(ord.eventDate)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-[#6D5844]">مبلغ تخمینی</span>
+                    <span className="mt-1 block font-bold text-[#B89B62] tabular-nums">
+                      {formatToman(ord.totalPrice)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-2 text-left">
+            <button
+              type="button"
+              onClick={() => onNavigate('gallery')}
+              className="text-xs font-semibold text-[#B89B62] hover:underline"
+            >
+              ثبت سفارش جدید از گالری کارت‌ها
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+const TRACKING_STEPS: Array<{ key: OrderStatus; label: string }> = [
+  { key: 'pending', label: 'در انتظار تأیید' },
+  { key: 'confirmed', label: 'تأیید شده' },
+  { key: 'preparing', label: 'در حال آماده‌سازی' },
+  { key: 'ready', label: 'آماده تحویل' },
+  { key: 'delivered', label: 'تحویل داده شده' },
+];
+
+export function TrackingView() {
+  const [code, setCode] = useState('');
+  const [phone, setPhone] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [order, setOrder] = useState<Order | null>(null);
+
+  const handleTrack = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({
+        code: normalizeDigits(code.trim()),
+        phone: normalizeDigits(phone.trim()),
+      });
+      const res = await fetch(`/api/tracking?${params.toString()}`);
+      const data = (await res.json()) as { order?: Order; error?: string };
+      if (!res.ok || !data.order) {
+        throw new Error(data.error || 'سفارشی با این مشخصات یافت نشد.');
+      }
+      setOrder(data.order);
+    } catch (err) {
+      setOrder(null);
+      setError(err instanceof Error ? err.message : 'خطا در پیگیری سفارش');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const activeStepIdx = order ? TRACKING_STEPS.findIndex((s) => s.key === order.status) : -1;
+
+  return (
+    <section className="mx-auto max-w-3xl px-5 py-12 lg:px-8">
+      <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6 md:p-8">
+        <h1 className="text-2xl font-bold text-[#3B2E23]">پیگیری وضعیت سفارش</h1>
+        <p className="mt-2 text-xs leading-6 text-[#6D5844]">
+          کد پیگیری اختصاصی و شماره تلفن همراه ثبت‌شده در سفارش را وارد کنید.
+        </p>
+
+        <form onSubmit={handleTrack} className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-12">
+          <div className="sm:col-span-5">
+            <label htmlFor="trk-code" className="block text-xs font-semibold text-[#3B2E23]">
+              کد پیگیری
+            </label>
+            <input
+              id="trk-code"
+              type="text"
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="HRD-482190"
+              className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-5">
+            <label htmlFor="trk-phone" className="block text-xs font-semibold text-[#3B2E23]">
+              شماره تلفن همراه
+            </label>
+            <input
+              id="trk-phone"
+              type="tel"
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+              className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+            />
+          </div>
+          <div className="flex items-end sm:col-span-2">
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 bg-[#B89B62] px-4 text-xs font-semibold text-white hover:bg-[#a38751]"
+            >
+              <Search className="h-4 w-4" />
+              <span>{loading ? '...' : 'بررسی'}</span>
+            </button>
+          </div>
+        </form>
+
+        {error && (
+          <div className="mt-4 border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs text-[#8E3E3B]">
+            {error}
+          </div>
+        )}
+      </div>
+
+      {order && (
+        <div className="mt-8 border border-[#E8DCC8] bg-[#FFFFFF] p-6 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCC8] pb-4">
+            <div>
+              <span className="text-xs text-[#6D5844]">کد پیگیری</span>
+              <h2 className="text-lg font-bold text-[#3B2E23] tabular-nums">{order.trackingCode}</h2>
+            </div>
+            <span className={`border px-3.5 py-1.5 text-xs font-semibold ${ORDER_STATUS_STYLES[order.status]}`}>
+              {ORDER_STATUS_LABELS[order.status]}
+            </span>
+          </div>
+
+          {order.status === 'cancelled' ? (
+            <div className="mt-6 border border-[#EAD0CF] bg-[#FAF0F0] p-4 text-xs text-[#8E3E3B]">
+              این سفارش لغو شده است. برای هماهنگی مجدد می‌توانید با گالری تماس بگیرید.
+            </div>
+          ) : (
+            <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-5">
+              {TRACKING_STEPS.map((step, index) => {
+                const completed = index <= activeStepIdx;
+                return (
+                  <div
+                    key={step.key}
+                    className={`flex items-center gap-2.5 border p-3 sm:flex-col sm:text-center ${
+                      completed
+                        ? 'border-[#B89B62] bg-[#F8F3E9]'
+                        : 'border-[#E8DCC8] bg-[#FFFCF6] opacity-60'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center text-xs font-bold ${
+                        completed ? 'bg-[#B89B62] text-white' : 'border border-[#E8DCC8] text-[#6D5844]'
+                      }`}
+                    >
+                      {completed ? <Check className="h-4 w-4" /> : formatPersianNumber(index + 1)}
+                    </span>
+                    <span className="text-xs font-semibold text-[#3B2E23]">{step.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <dl className="mt-7 grid grid-cols-1 gap-4 border-t border-[#E8DCC8] pt-5 text-xs sm:grid-cols-2">
+            <div>
+              <dt className="text-[#6D5844]">مدل کارت انتخابی</dt>
+              <dd className="mt-1 font-semibold text-[#3B2E23]">
+                {order.productName} ({order.productCode})
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[#6D5844]">تعداد و مبلغ کل تخمینی</dt>
+              <dd className="mt-1 font-semibold text-[#3B2E23] tabular-nums">
+                {formatPersianNumber(order.quantity)} عدد · {formatToman(order.totalPrice)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[#6D5844]">عروس و داماد</dt>
+              <dd className="mt-1 font-semibold text-[#3B2E23]">
+                {order.groomName} و {order.brideName}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[#6D5844]">زمان و مکان مراسم</dt>
+              <dd className="mt-1 font-semibold text-[#3B2E23] tabular-nums">
+                {toPersianDigits(order.eventDate)} ساعت {toPersianDigits(order.eventTime)} · {order.venue}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function AboutView({
+  settings,
+  onNavigate,
+}: {
+  settings: Partial<SiteSettings>;
+  onNavigate: (r: AppRoute) => void;
+}) {
+  return (
+    <section className="mx-auto max-w-[1160px] px-5 py-12 lg:px-8 lg:py-16">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-6">
+          <p className="text-xs font-medium text-[#B89B62]">داستان گالری کارت دعوت عروسی هیراد</p>
+          <h1 className="mt-2 text-3xl font-bold leading-snug text-[#3B2E23]">
+            هنر، اصالت و ظرافت در نخستین یادگار جشن شما
+          </h1>
+          <p className="mt-5 text-sm leading-8 text-[#6D5844]">{settings.aboutFull}</p>
+
+          <div className="mt-8 grid grid-cols-3 gap-4 border-y border-[#E8DCC8] py-5 text-center">
+            <div>
+              <p className="text-xl font-bold text-[#3B2E23] tabular-nums">۱۲+</p>
+              <p className="mt-1 text-xs text-[#6D5844]">سال تجربه طراحی</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-[#3B2E23] tabular-nums">۱۰۰٪</p>
+              <p className="mt-1 text-xs text-[#6D5844]">کاغذ و مخمل ممتاز</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-[#3B2E23] tabular-nums">حضوری</p>
+              <p className="mt-1 text-xs text-[#6D5844]">مشاوره و تسویه</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('gallery')}
+            className="mt-8 inline-flex min-h-[44px] items-center bg-[#B89B62] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[#a38751]"
+          >
+            مشاهده کلکسیون کارت‌ها
+          </button>
+        </div>
+
+        <div className="lg:col-span-6">
+          <img
+            src="/src/assets/images/hero_hirad_wedding_suite_1796808585828.jpg"
+            alt="گالری کارت دعوت عروسی هیراد"
+            referrerPolicy="no-referrer"
+            className="aspect-[4/3] w-full border border-[#E8DCC8] object-cover"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ContactView({
+  settings,
+  onToast,
+}: {
+  settings: Partial<SiteSettings>;
+  onToast: (type: 'success' | 'error', text: string) => void;
+}) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone, subject, message }),
+      });
+      const data = (await res.json()) as { message?: string; error?: string };
+      if (!res.ok) throw new Error(data.error || 'خطا در ارسال پیام');
+      setSent(true);
+      setName('');
+      setPhone('');
+      setSubject('');
+      setMessage('');
+      onToast('success', data.message || 'پیام شما ثبت شد.');
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'خطا در ارسال پیام');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-[1160px] px-5 py-12 lg:px-8">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-5">
+          <p className="text-xs font-medium text-[#B89B62]">ارتباط مستقیم با گالری</p>
+          <h1 className="text-2xl font-bold text-[#3B2E23] md:text-3xl">تماس با گالری هیراد</h1>
+          <p className="text-sm leading-7 text-[#6D5844]">
+            برای دریافت مشاوره انتخاب کارت، مشاهده نمونه‌های فیزیکی و هماهنگی حضوری با ما در ارتباط باشید.
+          </p>
+
+          <div className="space-y-4 border border-[#E8DCC8] bg-[#FFFCF6] p-6 text-sm text-[#3B2E23]">
+            <div className="flex items-start gap-3">
+              <Phone className="mt-1 h-4 w-4 shrink-0 text-[#B89B62]" />
+              <div>
+                <p className="text-xs text-[#6D5844]">تلفن تماس</p>
+                <p className="mt-0.5 font-semibold tabular-nums">{settings.galleryPhone}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#B89B62]" />
+              <div>
+                <p className="text-xs text-[#6D5844]">نشانی گالری</p>
+                <p className="mt-0.5 leading-6">{settings.galleryAddress}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Clock className="mt-1 h-4 w-4 shrink-0 text-[#B89B62]" />
+              <div>
+                <p className="text-xs text-[#6D5844]">ساعات کاری</p>
+                <p className="mt-0.5 leading-6">{settings.workingHours}</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Mail className="mt-1 h-4 w-4 shrink-0 text-[#B89B62]" />
+              <div>
+                <p className="text-xs text-[#6D5844]">هماهنگی و پرداخت</p>
+                <p className="mt-0.5 text-xs leading-6 text-[#6D5844]">
+                  پس از ثبت سفارش آنلاین، هماهنگی نهایی و تسویه به صورت حضوری انجام می‌شود.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6 md:p-8 lg:col-span-7">
+          <h2 className="text-lg font-bold text-[#3B2E23]">ارسال پیام و درخواست مشاوره</h2>
+          {sent ? (
+            <div className="mt-6 border border-[#C6E1D1] bg-[#EAF4EE] p-5 text-sm text-[#345C45]">
+              پیام شما با موفقیت ثبت شد. کارشناسان گالری هیراد در اولین فرصت با شما تماس می‌گیرند.
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="cnt-name" className="block text-xs font-semibold text-[#3B2E23]">
+                    نام و نام خانوادگی *
+                  </label>
+                  <input
+                    id="cnt-name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm focus:border-[#B89B62] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="cnt-phone" className="block text-xs font-semibold text-[#3B2E23]">
+                    شماره تلفن همراه *
+                  </label>
+                  <input
+                    id="cnt-phone"
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                    className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="cnt-subject" className="block text-xs font-semibold text-[#3B2E23]">
+                  موضوع پیام
+                </label>
+                <input
+                  id="cnt-subject"
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="مشاوره سفارش کارت دعوت عروسی"
+                  className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm focus:border-[#B89B62] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="cnt-msg" className="block text-xs font-semibold text-[#3B2E23]">
+                  متن پیام *
+                </label>
+                <textarea
+                  id="cnt-msg"
+                  rows={4}
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className="mt-1.5 w-full border border-[#E8DCC8] bg-[#FFFFFF] p-3.5 text-sm focus:border-[#B89B62] focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex min-h-[44px] items-center gap-2 bg-[#B89B62] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[#a38751] disabled:opacity-60"
+              >
+                <Send className="h-4 w-4" />
+                <span>{submitting ? 'در حال ارسال...' : 'ارسال پیام'}</span>
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function NotFoundView({ onNavigate }: { onNavigate: (r: AppRoute) => void }) {
+  return (
+    <section className="mx-auto max-w-xl px-5 py-20 text-center">
+      <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-10">
+        <p className="text-5xl font-bold text-[#B89B62] tabular-nums">۴۰۴</p>
+        <h1 className="mt-4 text-2xl font-bold text-[#3B2E23]">صفحه مورد نظر یافت نشد</h1>
+        <p className="mt-3 text-sm leading-7 text-[#6D5844]">
+          ممکن است نشانی صفحه تغییر کرده باشد یا کارت مورد نظر در دسترس نباشد.
+        </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            className="min-h-[44px] bg-[#B89B62] px-6 py-2.5 text-xs font-semibold text-white"
+          >
+            بازگشت به صفحه اصلی
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('gallery')}
+            className="min-h-[44px] border border-[#E8DCC8] bg-[#FFFFFF] px-6 py-2.5 text-xs font-semibold text-[#3B2E23]"
+          >
+            مشاهده گالری کارت‌ها
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

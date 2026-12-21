@@ -1,0 +1,6 @@
+{
+  "name": "گالری کارت دعوت عروسی هیراد",
+  "description": "گالری لوکس و فروشگاه آنلاین کارت دعوت عروسی هیراد با امکان جستجو، مشاهده جزئیات، ثبت سفارش و پیگیری",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

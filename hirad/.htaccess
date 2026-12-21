@@ -1,0 +1,18 @@
+Options -Indexes
+RewriteEngine On
+
+# فعال‌سازی HTTPS در هاست (در صورت نصب گواهی SSL دو خط زیر را از حالت کامنت خارج کنید)
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+ErrorDocument 404 /404.php
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<FilesMatch "\.(sql|md|json|lock|log)$">
+  Require all denied
+</FilesMatch>

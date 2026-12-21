@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --hirad-cream: #F8F3E9;
+    --hirad-ivory: #FFFCF6;
+    --hirad-beige: #E8DCC8;
+    --hirad-gold: #B89B62;
+    --hirad-brown: #6D5844;
+    --hirad-white: #FFFFFF;
+    --hirad-ink: #3B2E23;
+  }
+
+  html {
+    direction: rtl;
+    scroll-behavior: smooth;
+    font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+    background-color: #F8F3E9;
+    color: #3B2E23;
+  }
+
+  body {
+    margin: 0;
+    background-color: #F8F3E9;
+    color: #3B2E23;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes goldShimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.gold-shimmer-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(184, 155, 98, 0.55) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: goldShimmer 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-shimmer-line {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}
