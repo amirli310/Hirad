@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>هیراد | گالری کارت دعوت عروسی</title>
+<meta name="description" content="پیش‌نمایش آنلاین گالری کارت دعوت عروسی هیراد">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+:root{--bg:#f8f3e9;--paper:#fffcf6;--line:#e8dcc8;--gold:#b89b62;--ink:#3b2e23;--muted:#6d5844}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,system-ui,sans-serif}button{font:inherit;cursor:pointer}.wrap{max-width:1180px;margin:auto;padding:0 22px}
+header{background:#fffcf6;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.nav{height:76px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:23px;font-weight:800;letter-spacing:1px}.brand small{display:block;font-size:10px;color:var(--gold);font-weight:500;letter-spacing:2px}.nav a{color:var(--muted);text-decoration:none;font-size:13px;margin-right:22px}
+.hero{padding:55px 0;background:var(--paper);border-bottom:1px solid var(--line)}.hero-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:45px;align-items:center}.eyebrow{color:var(--gold);font-size:12px;font-weight:700}.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.55;margin:10px 0}.hero p{color:var(--muted);line-height:2;font-size:15px}.hero img{width:100%;height:370px;object-fit:cover;border:1px solid var(--line)}.btn{background:var(--gold);border:1px solid var(--gold);color:white;padding:12px 23px}.btn.secondary{background:white;color:var(--ink);border-color:var(--line);margin-right:8px}
+section{padding:48px 0}.section-head{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:25px}.section-head h2{margin:4px 0 0;font-size:25px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.filters button{border:1px solid var(--line);background:var(--paper);padding:8px 15px;color:var(--muted);font-size:12px}.filters button.active{background:var(--gold);color:white;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.card{background:white;border:1px solid var(--line);transition:.2s}.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #6d58441a}.card img{width:100%;height:235px;object-fit:cover;display:block}.card-body{padding:17px}.meta{font-size:11px;color:var(--muted)}.card h3{margin:9px 0;font-size:16px}.card p{font-size:12px;color:var(--muted);line-height:1.8}.price{font-weight:700;border-top:1px solid var(--line);padding-top:12px;margin-top:15px;font-size:14px}
+footer{padding:30px 0;background:#fffcf6;border-top:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center}
+.notice{font-size:11px;color:#8a7043;background:#f2ead9;border:1px solid var(--line);padding:11px 15px;margin:20px 0}
+dialog{border:1px solid var(--line);padding:0;max-width:560px;width:calc(100% - 30px);color:var(--ink)}dialog::backdrop{background:#20180f99}dialog img{width:100%;max-height:320px;object-fit:cover}dialog .inside{padding:20px}dialog .close{float:left;border:0;background:none;font-size:22px}
+@media(max-width:760px){.hero-grid{grid-template-columns:1fr;gap:25px}.hero img{height:260px}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.card img{height:170px}.nav a{margin-right:10px;font-size:11px}}
+@media(max-width:460px){.grid{grid-template-columns:1fr}.card img{height:230px}.hero{padding:35px 0}.nav{height:65px}.nav a:first-child{display:none}}
+</style></head>
+<body>
+<header><div class="wrap nav"><div class="brand">هیراد<small>HIRAD WEDDING CARDS</small></div><nav><a href="#home">خانه</a><a href="#gallery">گالری کارت‌ها</a><a href="#about">درباره ما</a></nav></div></header>
+<main id="home"><div class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">گالری کارت دعوت عروسی هیراد</div><h1>زیبایی آغاز یک زندگی مشترک</h1><p>انتخابی خاص برای خاص‌ترین روز زندگی شما؛ مجموعه‌ای از کارت‌های دعوت با طراحی ظریف، متریال چشم‌نواز و جزئیاتی ماندگار.</p><button class="btn" onclick="document.querySelector('#gallery').scrollIntoView({behavior:'smooth'})">مشاهده گالری کارت‌ها</button><button class="btn secondary" onclick="document.querySelector('#about').scrollIntoView({behavior:'smooth'})">درباره هیراد</button></div><img src="https://raw.githubusercontent.com/amirli310/Hirad/main/src/assets/images/hero_hirad_wedding_suite_1796808585828.jpg" alt="مجموعه کارت دعوت هیراد"></div></div>
+<section id="gallery"><div class="wrap"><div class="section-head"><div><div class="eyebrow">انتخابی برای سلیقه شما</div><h2>گالری کارت‌های دعوت</h2></div><span class="meta">مجموعه منتخب هیراد</span></div><div class="filters" id="filters"><button class="active" data-filter="all">همه مدل‌ها</button><button data-filter="مخملی">مخملی</button><button data-filter="چندلایه">چندلایه</button><button data-filter="افقی">افقی</button><button data-filter="عمودی">عمودی</button><button data-filter="مربعی">مربعی</button></div><div class="grid" id="cards"></div><div class="notice">این نسخه، پیش‌نمایش نمایشی GitHub Pages است. ثبت سفارش، پیگیری، پنل مدیریت و اطلاعات زنده محصولات در نسخه اصلی متصل به سرور فعال می‌شوند.</div></div></section>
+<section id="about" style="background:#fffcf6;border-block:1px solid var(--line)"><div class="wrap" style="max-width:760px;text-align:center"><div class="eyebrow">اصالت در طراحی و چاپ</div><h2>گالری کارت دعوت عروسی هیراد</h2><p style="color:var(--muted);line-height:2">برای شروع یک خاطره زیبا، جزئیات اهمیت دارند. در هیراد می‌توانید از میان طرح‌ها و سبک‌های گوناگون، کارت دعوت هماهنگ با سلیقه و مراسم خود را انتخاب کنید.</p></div></section></main>
+<footer><div class="wrap">هیراد | زیبایی در جزئیات آغاز می‌شود</div></footer>
+<dialog id="detail"><img id="detailImg" alt=""><div class="inside"><button class="close" onclick="document.querySelector('#detail').close()">×</button><div class="eyebrow">جزئیات طراحی</div><h2 id="detailName"></h2><p id="detailDesc" style="color:var(--muted);line-height:2"></p><div class="price">برای اطلاع از قیمت و ثبت سفارش، به نسخه اصلی گالری مراجعه کنید.</div></div></dialog>
+<script>
+const base='https://raw.githubusercontent.com/amirli310/Hirad/main/src/assets/images/';
+const products=[
+{name:'مخمل طلایی',tags:['مخملی','عمودی'],shape:'عمودی',material:'مخمل',desc:'طراحی لوکس با بافت مخمل و جزئیات طلایی.',img:'card_velvet_gold_arch_1796808585589.jpg'},
+{name:'کتان و فویل',tags:['مربعی'],shape:'مربعی',material:'کتان',desc:'ترکیبی مینیمال از بافت کتان و جلوه فویل.',img:'card_square_cotton_foil_1796808585828.jpg'},
+{name:'طرح افقی چندلایه',tags:['چندلایه','افقی'],shape:'افقی',material:'چندلایه',desc:'چیدمان چندلایه با ظاهری لطیف و امروزی.',img:'card_horizontal_layered_vellum_1796808586229.jpg'},
+{name:'پاکتی یادگاری',tags:['چندلایه'],shape:'پاکتی',material:'کتان',desc:'فرمی متفاوت برای دعوتی به‌یادماندنی.',img:'card_pocket_keepsake_beige_1796808587114.jpg'},
+{name:'رویال عاجی',tags:['عمودی'],shape:'عمودی',material:'مقوایی',desc:'رنگ عاجی و طراحی کلاسیک با حس اصالت.',img:'card_vertical_royal_ivory_1796808587501.jpg'}
+];
+const cards=document.querySelector('#cards');
+function render(filter='all'){cards.innerHTML=products.filter(p=>filter==='all'||p.tags.includes(filter)).map((p,i)=>'<article class="card"><img loading="lazy" src="'+base+p.img+'" alt="'+p.name+'"><div class="card-body"><div class="meta">'+p.material+' · '+p.shape+'</div><h3>'+p.name+'</h3><p>'+p.desc+'</p><div class="price">مشاهده طرح و جزئیات</div><button class="btn" style="margin-top:12px;width:100%" onclick="showDetail('+products.indexOf(p)+')">مشاهده جزئیات</button></div></article>').join('')}
+document.querySelector('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active',x===b));render(b.dataset.filter)});
+function showDetail(i){const p=products[i];document.querySelector('#detailImg').src=base+p.img;document.querySelector('#detailName').textContent=p.name;document.querySelector('#detailDesc').textContent=p.desc;document.querySelector('#detail').showModal()}
+render();
+</script></body></html>
