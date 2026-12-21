@@ -5,6 +5,7 @@ import { formatPersianNumber } from '../utils/format.ts';
 import { ProductCard } from './ProductCard.tsx';
 
 interface GalleryViewProps {
+  productsSource: Product[];
   categories: CategoryItem[];
   settings: Partial<SiteSettings>;
   initialShape?: string;
@@ -13,6 +14,7 @@ interface GalleryViewProps {
 }
 
 export function GalleryView({
+  productsSource,
   categories,
   settings,
   initialShape = 'all',
@@ -26,8 +28,7 @@ export function GalleryView({
   const [maxPrice, setMaxPrice] = useState('');
   const [sort, setSort] = useState('newest');
 
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
@@ -38,40 +39,17 @@ export function GalleryView({
     setMaterial(initialMaterial);
   }, [initialMaterial]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setLoading(true);
-      try {
-        const params = new URLSearchParams();
-        if (searchQuery.trim()) params.set('q', searchQuery.trim());
-        if (shape !== 'all') params.set('shape', shape);
-        if (material !== 'all') params.set('material', material);
-        if (minPrice.trim()) params.set('minPrice', minPrice.trim());
-        if (maxPrice.trim()) params.set('maxPrice', maxPrice.trim());
-        params.set('sort', sort);
-
-        const res = await fetch(`/api/products?${params.toString()}`, {
-          signal: controller.signal,
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { products: Product[] };
-          setProducts(data.products);
-        }
-      } catch (err) {
-        if ((err as Error).name !== 'AbortError') {
-          setProducts([]);
-        }
-      } finally {
-        setLoading(false);
-      }
-    }, 180);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [searchQuery, shape, material, minPrice, maxPrice, sort]);
+  const products = productsSource
+    .filter((p) => p.isActive)
+    .filter((p) => {
+      const q = searchQuery.trim().toLocaleLowerCase();
+      return !q || p.name.toLocaleLowerCase().includes(q) || p.code.toLocaleLowerCase().includes(q);
+    })
+    .filter((p) => shape === 'all' || p.shape === shape)
+    .filter((p) => material === 'all' || p.material === material)
+    .filter((p) => !minPrice.trim() || p.price >= (Number(minPrice.replace(/[^0-9]/g, '')) || 0))
+    .filter((p) => !maxPrice.trim() || p.price <= (Number(maxPrice.replace(/[^0-9]/g, '')) || Number.MAX_SAFE_INTEGER))
+    .sort((a, b) => sort === 'price_asc' ? a.price - b.price : sort === 'price_desc' ? b.price - a.price : sort === 'popular' ? Number(b.isFeatured) - Number(a.isFeatured) : b.id - a.id);
 
   const shapeCategories = categories.filter((c) => c.type === 'shape');
   const materialCategories = categories.filter((c) => c.type === 'material');
