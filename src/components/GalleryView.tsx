@@ -264,7 +264,7 @@ export function GalleryView({
         {/* Product Grid */}
         <div className="lg:col-span-9">
           {loading ? (
-            <div className={`grid ${mobileCols} gap-4 sm:grid-cols-2 ${desktopCols} md:gap-6`}>
+            <div className={`grid ${mobileCols} gap-3 sm:grid-cols-2 sm:gap-4 ${desktopCols} md:gap-6`}>
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="animate-pulse rounded-2xl border border-[#E8DCC8] bg-[#FFFFFF] p-3">
                   <div className="aspect-[4/3] rounded-xl bg-[#E8DCC8]/50" />
@@ -294,7 +294,7 @@ export function GalleryView({
               </button>
             </div>
           ) : (
-            <div className={`grid ${mobileCols} gap-4 sm:grid-cols-2 ${desktopCols} md:gap-6`}>
+            <div className={`grid ${mobileCols} gap-3 sm:grid-cols-2 sm:gap-4 ${desktopCols} md:gap-6`}>
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} onSelect={onSelectProduct} />
               ))}

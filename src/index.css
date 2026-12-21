@@ -61,6 +61,50 @@
   box-shadow: 0 0 0 4px rgba(184, 155, 98, 0.14);
 }
 
+.hirad-card-container {
+  container-type: inline-size;
+}
+
+@media (max-width: 1023px) {
+  .hirad-card-detail {
+    display: none !important;
+  }
+  .hirad-card-footer {
+    align-items: center !important;
+    margin-top: 0.875rem !important;
+  }
+}
+
+@container (max-width: 315px) {
+  .hirad-card-detail {
+    display: none !important;
+  }
+  .hirad-card-footer {
+    align-items: center !important;
+    margin-top: 0.875rem !important;
+  }
+}
+
+@container (max-width: 265px) {
+  .hirad-card-footer {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+    margin-top: 0.75rem !important;
+    padding-top: 0.625rem !important;
+  }
+  .hirad-card-cta {
+    width: 100% !important;
+    justify-content: center !important;
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+  }
+  .hirad-card-meta-code,
+  .hirad-card-meta-code-sep {
+    display: none !important;
+  }
+}
+
 @keyframes goldShimmer {
   0% {
     background-position: -200% center;
