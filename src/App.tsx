@@ -18,6 +18,7 @@ import { ProductCard } from './components/ProductCard.tsx';
 import { ProductModal } from './components/ProductModal.tsx';
 import type { AppRoute, CategoryItem, Product, SiteSettings } from './types.ts';
 import { formatPersianNumber } from './utils/format.ts';
+import demoData from './demo-data.json';
 
 interface ToastMessage {
   id: number;
@@ -48,27 +49,12 @@ export default function App() {
   }, []);
 
   const loadStorefrontData = useCallback(async () => {
-    try {
-      const [sRes, cRes, pRes] = await Promise.all([
-        fetch('/api/settings'),
-        fetch('/api/categories'),
-        fetch('/api/products'),
-      ]);
-      if (sRes.ok) {
-        const sData = (await sRes.json()) as { settings: Partial<SiteSettings> };
-        setSettings(sData.settings);
-      }
-      if (cRes.ok) {
-        const cData = (await cRes.json()) as { categories: CategoryItem[] };
-        setCategories(cData.categories);
-      }
-      if (pRes.ok) {
-        const pData = (await pRes.json()) as { products: Product[] };
-        setProducts(pData.products);
-      }
-    } finally {
-      setLoadingInitial(false);
-    }
+    // GitHub Pages is static hosting, so the public preview uses bundled sample data.
+    // The PHP/MySQL production version continues to use the real API on a PHP host.
+    setSettings(demoData.settings as Partial<SiteSettings>);
+    setCategories(demoData.categories as CategoryItem[]);
+    setProducts(demoData.products as Product[]);
+    setLoadingInitial(false);
   }, []);
 
   useEffect(() => {
@@ -370,6 +356,7 @@ export default function App() {
 
             {route === 'gallery' && (
               <GalleryView
+                productsSource={products}
                 categories={categories}
                 settings={settings}
                 initialShape={galleryShapeFilter}
