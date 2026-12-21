@@ -49,33 +49,33 @@ export function ProductModal({ product, onClose, onOrder }: ProductModalProps) {
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-end justify-center bg-[#3B2E23]/55 backdrop-blur-xs md:items-center md:p-6"
+        className="fixed inset-0 z-50 flex items-end justify-center bg-[#3B2E23]/45 backdrop-blur-sm md:items-center md:p-6"
         role="dialog"
         aria-modal="true"
         aria-label={product.name}
         onClick={onClose}
       >
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 28, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 24, scale: 0.98 }}
+          transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
           onClick={(e) => e.stopPropagation()}
-          className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border border-[#E8DCC8] bg-[#FFFCF6] shadow-2xl md:grid md:grid-cols-12"
+          className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-3xl border border-[#E8DCC8] bg-[#FFFCF6] shadow-[0_32px_80px_-24px_rgba(59,46,35,0.4)] md:grid md:grid-cols-12 md:rounded-3xl"
         >
           {/* Close button */}
           <button
             type="button"
             onClick={onClose}
             aria-label="بستن جزئیات محصول"
-            className="absolute left-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center border border-[#E8DCC8] bg-[#FFFCF6]/95 text-[#3B2E23] transition-colors hover:border-[#B89B62] hover:bg-[#FFFFFF]"
+            className="absolute left-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E8DCC8] bg-[#FFFCF6]/92 text-[#3B2E23] backdrop-blur-md transition-all hover:border-[#B89B62] hover:bg-[#FFFFFF]"
           >
             <X className="h-5 w-5" />
           </button>
 
           {/* Image gallery column */}
           <div className="relative bg-[#F8F3E9] md:col-span-6">
-            <div className="relative aspect-[4/3] w-full overflow-hidden md:aspect-auto md:h-full md:min-h-[420px]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden md:aspect-auto md:h-full md:min-h-[440px]">
               {currentImg ? (
                 <img
                   src={currentImg}
@@ -92,7 +92,7 @@ export function ProductModal({ product, onClose, onOrder }: ProductModalProps) {
                 type="button"
                 onClick={() => setZoomed((z) => !z)}
                 aria-label={zoomed ? 'خروج از بزرگ‌نمایی' : 'بزرگ‌نمایی تصویر'}
-                className="absolute bottom-3 right-3 inline-flex h-9 items-center gap-1.5 border border-[#E8DCC8] bg-[#FFFCF6]/90 px-3 text-xs font-medium text-[#3B2E23]"
+                className="absolute bottom-4 right-4 inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E8DCC8] bg-[#FFFCF6]/92 px-3.5 text-xs font-semibold text-[#3B2E23] backdrop-blur-md transition-colors hover:border-[#B89B62]"
               >
                 {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
                 <span>{zoomed ? 'حالت عادی' : 'بزرگ‌نمایی'}</span>
@@ -104,7 +104,7 @@ export function ProductModal({ product, onClose, onOrder }: ProductModalProps) {
                     type="button"
                     onClick={handlePrev}
                     aria-label="تصویر قبلی"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center border border-[#E8DCC8] bg-[#FFFCF6]/90 text-[#3B2E23] hover:border-[#B89B62]"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E8DCC8] bg-[#FFFCF6]/92 text-[#3B2E23] backdrop-blur-md transition-all hover:border-[#B89B62]"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -112,7 +112,7 @@ export function ProductModal({ product, onClose, onOrder }: ProductModalProps) {
                     type="button"
                     onClick={handleNext}
                     aria-label="تصویر بعدی"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center border border-[#E8DCC8] bg-[#FFFCF6]/90 text-[#3B2E23] hover:border-[#B89B62]"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E8DCC8] bg-[#FFFCF6]/92 text-[#3B2E23] backdrop-blur-md transition-all hover:border-[#B89B62]"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -121,7 +121,7 @@ export function ProductModal({ product, onClose, onOrder }: ProductModalProps) {
             </div>
 
             {images.length > 1 && (
-              <div className="flex gap-2 border-t border-[#E8DCC8] bg-[#FFFCF6] p-3">
+              <div className="flex gap-2.5 border-t border-[#E8DCC8]/80 bg-[#FFFCF6] p-3.5">
                 {images.map((img, idx) => (
                   <button
                     key={`${img}-${idx}`}
@@ -130,8 +130,8 @@ export function ProductModal({ product, onClose, onOrder }: ProductModalProps) {
                       setActiveIndex(idx);
                       setZoomed(false);
                     }}
-                    className={`h-14 w-16 overflow-hidden border transition-all ${
-                      idx === activeIndex ? 'border-[#B89B62] ring-1 ring-[#B89B62]' : 'border-[#E8DCC8] opacity-70 hover:opacity-100'
+                    className={`h-14 w-16 overflow-hidden rounded-xl border transition-all ${
+                      idx === activeIndex ? 'border-[#B89B62] ring-2 ring-[#B89B62]/30' : 'border-[#E8DCC8] opacity-65 hover:opacity-100'
                     }`}
                   >
                     <img
@@ -149,18 +149,18 @@ export function ProductModal({ product, onClose, onOrder }: ProductModalProps) {
           {/* Details column */}
           <div className="flex flex-1 flex-col justify-between overflow-y-auto p-6 md:col-span-6 md:p-8">
             <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#6D5844]">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#6D5844]">
                 <span>{product.material}</span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="text-[#B89B62]">·</span>
                 <span>{product.shape}</span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="text-[#B89B62]">·</span>
                 <span className="tabular-nums">کد {product.code}</span>
               </div>
 
-              <h2 className="mt-3 text-2xl font-bold text-[#3B2E23]">{product.name}</h2>
+              <h2 className="mt-3 text-2xl font-extrabold text-[#3B2E23]">{product.name}</h2>
 
-              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 border-y border-[#E8DCC8] py-3.5">
-                <span className="text-xl font-bold text-[#3B2E23] tabular-nums">
+              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-[#E8DCC8]/80 bg-[#F8F3E9]/65 px-4 py-3.5">
+                <span className="text-xl font-extrabold text-[#3B2E23] tabular-nums">
                   {formatToman(product.price)}
                 </span>
                 <span className="text-xs font-medium text-[#6D5844] tabular-nums">
@@ -168,15 +168,15 @@ export function ProductModal({ product, onClose, onOrder }: ProductModalProps) {
                 </span>
               </div>
 
-              <p className="mt-4 text-sm leading-7 text-[#6D5844]">{product.fullDescription}</p>
+              <p className="mt-5 text-sm leading-7 text-[#6D5844]">{product.fullDescription}</p>
 
               {product.features.length > 0 && (
                 <div className="mt-5">
                   <h3 className="text-xs font-bold text-[#3B2E23]">ویژگی‌های این کارت</h3>
-                  <ul className="mt-2.5 space-y-2 text-xs leading-6 text-[#6D5844]">
+                  <ul className="mt-3 space-y-2 text-xs leading-6 text-[#6D5844]">
                     {product.features.map((feat, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#B89B62]" />
+                      <li key={i} className="flex items-start gap-2.5">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B89B62]" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -185,15 +185,15 @@ export function ProductModal({ product, onClose, onOrder }: ProductModalProps) {
               )}
             </div>
 
-            <div className="mt-6 border-t border-[#E8DCC8] pt-5">
-              <p className="mb-3 text-[11px] leading-5 text-[#6D5844]">
+            <div className="mt-6 border-t border-[#E8DCC8]/80 pt-5">
+              <p className="mb-3.5 text-[11px] leading-5 text-[#6D5844]">
                 ثبت سفارش بدون پرداخت آنلاین انجام می‌شود و تسویه حساب به صورت حضوری پس از هماهنگی خواهد بود.
               </p>
               <button
                 type="button"
                 disabled={product.stockStatus === 'out_of_stock'}
                 onClick={() => onOrder(product)}
-                className="flex min-h-[46px] w-full items-center justify-center bg-[#B89B62] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#a38751] disabled:cursor-not-allowed disabled:bg-[#E8DCC8] disabled:text-[#6D5844]"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#B89B62] px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(184,155,98,0.65)] transition-all duration-150 hover:-translate-y-[1px] hover:bg-[#a38751] disabled:cursor-not-allowed disabled:bg-[#E8DCC8] disabled:text-[#6D5844] disabled:shadow-none"
               >
                 {product.stockStatus === 'out_of_stock' ? 'در حال حاضر ناموجود است' : 'ثبت سفارش این کارت'}
               </button>

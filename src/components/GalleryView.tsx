@@ -110,7 +110,7 @@ export function GalleryView({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="مثلاً آوا یا HRD-101"
-            className="min-h-[42px] w-full border border-[#E8DCC8] bg-[#FFFFFF] pr-9 pl-3 text-sm text-[#3B2E23] placeholder:text-[#6D5844]/60 focus:border-[#B89B62] focus:outline-none"
+            className="hirad-soft-input min-h-[44px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] pr-9 pl-3 text-sm text-[#3B2E23] placeholder:text-[#6D5844]/60"
           />
         </div>
       </div>
@@ -121,9 +121,9 @@ export function GalleryView({
           <button
             type="button"
             onClick={() => setShape('all')}
-            className={`min-h-[36px] border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`min-h-[38px] rounded-xl border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
               shape === 'all'
-                ? 'border-[#B89B62] bg-[#B89B62] text-white'
+                ? 'border-[#B89B62] bg-[#B89B62] text-white shadow-[0_8px_18px_-8px_rgba(184,155,98,0.65)]'
                 : 'border-[#E8DCC8] bg-[#FFFFFF] text-[#6D5844] hover:border-[#B89B62]'
             }`}
           >
@@ -134,9 +134,9 @@ export function GalleryView({
               key={cat.id}
               type="button"
               onClick={() => setShape(cat.name)}
-              className={`min-h-[36px] border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[38px] rounded-xl border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
                 shape === cat.name
-                  ? 'border-[#B89B62] bg-[#B89B62] text-white'
+                  ? 'border-[#B89B62] bg-[#B89B62] text-white shadow-[0_8px_18px_-8px_rgba(184,155,98,0.65)]'
                   : 'border-[#E8DCC8] bg-[#FFFFFF] text-[#6D5844] hover:border-[#B89B62]'
               }`}
             >
@@ -152,9 +152,9 @@ export function GalleryView({
           <button
             type="button"
             onClick={() => setMaterial('all')}
-            className={`min-h-[36px] border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`min-h-[38px] rounded-xl border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
               material === 'all'
-                ? 'border-[#B89B62] bg-[#B89B62] text-white'
+                ? 'border-[#B89B62] bg-[#B89B62] text-white shadow-[0_8px_18px_-8px_rgba(184,155,98,0.65)]'
                 : 'border-[#E8DCC8] bg-[#FFFFFF] text-[#6D5844] hover:border-[#B89B62]'
             }`}
           >
@@ -165,9 +165,9 @@ export function GalleryView({
               key={cat.id}
               type="button"
               onClick={() => setMaterial(cat.name)}
-              className={`min-h-[36px] border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`min-h-[38px] rounded-xl border px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
                 material === cat.name
-                  ? 'border-[#B89B62] bg-[#B89B62] text-white'
+                  ? 'border-[#B89B62] bg-[#B89B62] text-white shadow-[0_8px_18px_-8px_rgba(184,155,98,0.65)]'
                   : 'border-[#E8DCC8] bg-[#FFFFFF] text-[#6D5844] hover:border-[#B89B62]'
               }`}
             >
@@ -186,7 +186,7 @@ export function GalleryView({
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
             placeholder="حداقل قیمت"
-            className="min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs text-[#3B2E23] tabular-nums focus:border-[#B89B62] focus:outline-none"
+            className="hirad-soft-input min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs text-[#3B2E23] tabular-nums"
           />
           <input
             type="text"
@@ -194,7 +194,7 @@ export function GalleryView({
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
             placeholder="حداکثر قیمت"
-            className="min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs text-[#3B2E23] tabular-nums focus:border-[#B89B62] focus:outline-none"
+            className="hirad-soft-input min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs text-[#3B2E23] tabular-nums"
           />
         </div>
       </div>
@@ -203,7 +203,7 @@ export function GalleryView({
         <button
           type="button"
           onClick={resetFilters}
-          className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 border border-[#E8DCC8] bg-[#F8F3E9] px-4 py-2 text-xs font-semibold text-[#3B2E23] transition-colors hover:border-[#B89B62]"
+          className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-[#E8DCC8] bg-[#F8F3E9] px-4 py-2 text-xs font-semibold text-[#3B2E23] transition-colors hover:border-[#B89B62]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>پاک کردن تمام فیلترها</span>
@@ -213,11 +213,11 @@ export function GalleryView({
   );
 
   return (
-    <section className="mx-auto max-w-[1280px] px-5 py-10 lg:px-8 lg:py-14">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#E8DCC8] pb-6 md:flex-row md:items-end">
+    <section className="mx-auto max-w-[1280px] px-5 py-12 lg:px-8 lg:py-16">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#E8DCC8]/80 pb-6 md:flex-row md:items-end">
         <div>
-          <p className="text-xs font-medium text-[#B89B62]">کلکسیون کارت‌های دعوت عروسی</p>
-          <h1 className="mt-1.5 text-2xl font-bold text-[#3B2E23] md:text-3xl">
+          <p className="text-xs font-semibold text-[#B89B62]">کلکسیون کارت‌های دعوت عروسی</p>
+          <h1 className="mt-1.5 text-2xl font-extrabold text-[#3B2E23] md:text-3xl">
             گالری کارت‌های هیراد
           </h1>
         </div>
@@ -231,7 +231,7 @@ export function GalleryView({
             value={sort}
             onChange={(e) => setSort(e.target.value)}
             aria-label="مرتب‌سازی محصولات"
-            className="min-h-[40px] border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs font-medium text-[#3B2E23] focus:border-[#B89B62] focus:outline-none"
+            className="hirad-soft-input min-h-[42px] rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-xs font-medium text-[#3B2E23]"
           >
             <option value="newest">جدیدترین مدل‌ها</option>
             <option value="popular">محبوب‌ترین‌ها</option>
@@ -242,7 +242,7 @@ export function GalleryView({
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(true)}
-            className="inline-flex min-h-[40px] items-center gap-2 border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-xs font-semibold text-[#3B2E23] lg:hidden"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#3B2E23] lg:hidden"
           >
             <SlidersHorizontal className="h-4 w-4 text-[#B89B62]" />
             <span>فیلترها</span>
@@ -250,11 +250,11 @@ export function GalleryView({
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div className="mt-9 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Desktop Sidebar Filters */}
         <aside className="hidden lg:col-span-3 lg:block">
-          <div className="sticky top-24 border border-[#E8DCC8] bg-[#FFFCF6] p-6">
-            <h2 className="mb-5 border-b border-[#E8DCC8] pb-3 text-sm font-bold text-[#3B2E23]">
+          <div className="sticky top-24 rounded-2xl border border-[#E8DCC8]/85 bg-[#FFFCF6] p-6 hirad-card-shadow">
+            <h2 className="mb-5 border-b border-[#E8DCC8]/75 pb-3 text-sm font-bold text-[#3B2E23]">
               جستجو و فیلتر پیشرفته
             </h2>
             {filterForm}
@@ -266,20 +266,20 @@ export function GalleryView({
           {loading ? (
             <div className={`grid ${mobileCols} gap-4 sm:grid-cols-2 ${desktopCols} md:gap-6`}>
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="animate-pulse border border-[#E8DCC8] bg-[#FFFFFF]">
-                  <div className="aspect-[4/3] bg-[#E8DCC8]/50" />
-                  <div className="space-y-3 p-5">
-                    <div className="h-3 w-1/2 bg-[#E8DCC8]/60" />
-                    <div className="h-4 w-3/4 bg-[#E8DCC8]/80" />
-                    <div className="h-3 w-full bg-[#E8DCC8]/50" />
-                    <div className="h-8 w-full bg-[#E8DCC8]/60" />
+                <div key={i} className="animate-pulse rounded-2xl border border-[#E8DCC8] bg-[#FFFFFF] p-3">
+                  <div className="aspect-[4/3] rounded-xl bg-[#E8DCC8]/50" />
+                  <div className="space-y-3 p-3">
+                    <div className="h-3 w-1/2 rounded bg-[#E8DCC8]/60" />
+                    <div className="h-4 w-3/4 rounded bg-[#E8DCC8]/80" />
+                    <div className="h-3 w-full rounded bg-[#E8DCC8]/50" />
+                    <div className="h-8 w-full rounded-xl bg-[#E8DCC8]/60" />
                   </div>
                 </div>
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div className="border border-[#E8DCC8] bg-[#FFFCF6] px-6 py-16 text-center">
-              <p className="text-base font-semibold text-[#3B2E23]">
+            <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] px-6 py-16 text-center hirad-card-shadow">
+              <p className="text-base font-bold text-[#3B2E23]">
                 هیچ کارتی با این مشخصات یافت نشد.
               </p>
               <p className="mt-2 text-xs text-[#6D5844]">
@@ -288,7 +288,7 @@ export function GalleryView({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-6 inline-flex min-h-[42px] items-center gap-2 bg-[#B89B62] px-6 py-2.5 text-xs font-semibold text-white"
+                className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#B89B62] px-6 py-2.5 text-xs font-semibold text-white"
               >
                 نمایش همه کارت‌ها
               </button>
@@ -306,11 +306,11 @@ export function GalleryView({
       {/* Mobile Slide-Over Filters */}
       {mobileFiltersOpen && (
         <div
-          className="fixed inset-0 z-50 flex justify-end bg-[#3B2E23]/50 lg:hidden"
+          className="fixed inset-0 z-50 flex justify-end bg-[#3B2E23]/45 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileFiltersOpen(false)}
         >
           <div
-            className="h-full w-full max-w-sm overflow-y-auto bg-[#FFFCF6] p-6 shadow-2xl"
+            className="h-full w-full max-w-sm overflow-y-auto rounded-r-3xl bg-[#FFFCF6] p-6 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-6 flex items-center justify-between border-b border-[#E8DCC8] pb-4">
@@ -319,7 +319,7 @@ export function GalleryView({
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="بستن فیلترها"
-                className="inline-flex h-10 w-10 items-center justify-center border border-[#E8DCC8] bg-[#FFFFFF]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E8DCC8] bg-[#FFFFFF]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -328,7 +328,7 @@ export function GalleryView({
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}
-              className="mt-6 flex min-h-[44px] w-full items-center justify-center bg-[#B89B62] text-sm font-semibold text-white"
+              className="mt-6 flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#B89B62] text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(184,155,98,0.65)]"
             >
               مشاهده نتایج ({formatPersianNumber(products.length)})
             </button>

@@ -444,11 +444,11 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
   if (!token) {
     return (
       <section className="mx-auto max-w-md px-5 py-16">
-        <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-8">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center border border-[#E8DCC8] bg-[#FFFFFF] text-[#B89B62]">
+        <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-8 hirad-card-shadow">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E8DCC8] bg-[#FFFFFF] text-[#B89B62] shadow-[0_6px_18px_-10px_rgba(109,88,68,0.28)]">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-center text-xl font-bold text-[#3B2E23]">
+          <h1 className="mt-5 text-center text-xl font-extrabold text-[#3B2E23]">
             {authMode === 'setup' ? 'راه‌اندازی اولیه رمز عبور مدیر' : 'ورود به پنل مدیریت هیراد'}
           </h1>
           <p className="mt-2 text-center text-xs leading-6 text-[#6D5844]">
@@ -458,7 +458,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
           </p>
 
           {authError && (
-            <div className="mt-4 border border-[#EAD0CF] bg-[#FAF0F0] p-3 text-xs text-[#8E3E3B]">
+            <div className="mt-4 rounded-xl border border-[#EAD0CF] bg-[#FAF0F0] p-3 text-xs text-[#8E3E3B]">
               {authError}
             </div>
           )}
@@ -474,7 +474,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                 required
                 value={passwordInput}
                 onChange={(e) => setPasswordInput(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm focus:border-[#B89B62] focus:outline-none"
+                className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm"
               />
             </div>
 
@@ -489,7 +489,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   required
                   value={confirmPasswordInput}
                   onChange={(e) => setConfirmPasswordInput(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm focus:border-[#B89B62] focus:outline-none"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm"
                 />
               </div>
             )}
@@ -497,7 +497,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
             <button
               type="submit"
               disabled={authSubmitting || authMode === 'loading'}
-              className="flex min-h-[44px] w-full items-center justify-center bg-[#B89B62] text-sm font-semibold text-white hover:bg-[#a38751]"
+              className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#B89B62] text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(109,88,68,0.55)] transition-all hover:bg-[#a38751] active:scale-[0.99] disabled:opacity-60"
             >
               {authSubmitting
                 ? 'در حال بررسی...'
@@ -520,13 +520,13 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
       {/* Admin Top Bar */}
       <div className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-[#E8DCC8] pb-5">
         <div>
-          <p className="text-xs font-medium text-[#B89B62]">مدیریت یکپارچه گالری</p>
-          <h1 className="mt-1 text-2xl font-bold text-[#3B2E23]">پنل مدیریت گالری هیراد</h1>
+          <p className="text-xs font-semibold text-[#B89B62]">مدیریت یکپارچه گالری</p>
+          <h1 className="mt-1 text-2xl font-extrabold text-[#3B2E23]">پنل مدیریت گالری هیراد</h1>
         </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="inline-flex min-h-[40px] items-center gap-2 border border-[#E8DCC8] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#6D5844] hover:border-[#B89B62] hover:text-[#3B2E23]"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#6D5844] transition-all hover:border-[#B89B62] hover:text-[#3B2E23]"
         >
           <LogOut className="h-4 w-4" />
           <span>خروج از پنل</span>
@@ -548,10 +548,10 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`min-h-[40px] border px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`min-h-[42px] rounded-xl border px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all ${
               tab === item.id
-                ? 'border-[#B89B62] bg-[#B89B62] text-white'
-                : 'border-[#E8DCC8] bg-[#FFFCF6] text-[#6D5844] hover:border-[#B89B62]'
+                ? 'border-[#B89B62] bg-[#B89B62] text-white shadow-[0_8px_20px_-10px_rgba(109,88,68,0.5)]'
+                : 'border-[#E8DCC8] bg-[#FFFCF6] text-[#6D5844] hover:border-[#B89B62] hover:bg-[#FFFFFF] hover:text-[#3B2E23]'
             }`}
           >
             {item.label}
@@ -572,16 +572,19 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
               { label: 'سفارش تکمیل‌شده', val: formatPersianNumber(stats.completedOrders) },
               { label: 'مجموع مبلغ تخمینی', val: formatToman(stats.totalEstimatedRevenue) },
             ].map((kpi, idx) => (
-              <div key={idx} className="border border-[#E8DCC8] bg-[#FFFCF6] p-4">
+              <div
+                key={idx}
+                className="rounded-2xl border border-[#E8DCC8] bg-[#FFFCF6] p-4 hirad-card-shadow transition-transform hover:-translate-y-0.5"
+              >
                 <p className="text-[11px] text-[#6D5844]">{kpi.label}</p>
-                <p className="mt-2 text-base font-bold text-[#3B2E23] tabular-nums">{kpi.val}</p>
+                <p className="mt-2 text-base font-extrabold text-[#3B2E23] tabular-nums">{kpi.val}</p>
               </div>
             ))}
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Orders Chart */}
-            <div className="border border-[#E8DCC8] bg-[#FFFFFF] p-6 lg:col-span-7">
+            <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFFFF] p-6 hirad-card-shadow lg:col-span-7">
               <h2 className="text-sm font-bold text-[#3B2E23]">نمودار سفارش‌های ۷ روز اخیر</h2>
               <div className="mt-6 flex h-44 items-end gap-3 border-b border-[#E8DCC8] pb-2">
                 {stats.dailyOrders.map((day, idx) => {
@@ -593,7 +596,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                       </span>
                       <div
                         style={{ height: `${pct}%` }}
-                        className="w-full max-w-[38px] bg-[#B89B62]/85 transition-all"
+                        className="w-full max-w-[40px] rounded-t-lg bg-[#B89B62]/85 transition-all hover:bg-[#B89B62]"
                       />
                       <span className="text-[10px] text-[#6D5844] whitespace-nowrap">{day.label}</span>
                     </div>
@@ -603,14 +606,17 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
             </div>
 
             {/* Notification Logs */}
-            <div className="border border-[#E8DCC8] bg-[#FFFFFF] p-6 lg:col-span-5">
+            <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFFFF] p-6 hirad-card-shadow lg:col-span-5">
               <h2 className="text-sm font-bold text-[#3B2E23]">گزارش ارسال ایمیل و پیامک</h2>
-              <div className="mt-4 max-h-56 space-y-2.5 overflow-y-auto">
+              <div className="mt-4 max-h-56 space-y-2.5 overflow-y-auto pl-1">
                 {stats.recentLogs.length === 0 ? (
                   <p className="text-xs text-[#6D5844]">هنوز گزارشی ثبت نشده است.</p>
                 ) : (
                   stats.recentLogs.map((log) => (
-                    <div key={log.id} className="border border-[#E8DCC8] bg-[#FFFCF6] p-3 text-xs">
+                    <div
+                      key={log.id}
+                      className="rounded-2xl border border-[#E8DCC8] bg-[#FFFCF6] p-3.5 text-xs"
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-[#3B2E23]">
                           {log.channel === 'email' ? 'ایمیل' : 'پیامک'} · {log.trackingCode}
@@ -640,7 +646,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
           </div>
 
           {/* Recent Orders */}
-          <div className="border border-[#E8DCC8] bg-[#FFFFFF] p-6">
+          <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFFFF] p-6 hirad-card-shadow">
             <h2 className="text-sm font-bold text-[#3B2E23]">آخرین سفارش‌های ثبت‌شده</h2>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-right text-xs">
@@ -656,7 +662,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                 </thead>
                 <tbody className="divide-y divide-[#E8DCC8]/70">
                   {stats.recentOrders.map((o) => (
-                    <tr key={o.id}>
+                    <tr key={o.id} className="transition-colors hover:bg-[#FFFCF6]">
                       <td className="py-3 pl-3 font-semibold tabular-nums">{o.trackingCode}</td>
                       <td className="py-3 pl-3">
                         {o.groomName} و {o.brideName}
@@ -665,7 +671,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                       <td className="py-3 pl-3 tabular-nums">{formatPersianNumber(o.quantity)}</td>
                       <td className="py-3 pl-3 tabular-nums">{formatToman(o.totalPrice)}</td>
                       <td className="py-3">
-                        <span className={`border px-2 py-0.5 text-[11px] ${ORDER_STATUS_STYLES[o.status]}`}>
+                        <span className={`inline-block rounded-lg border px-2.5 py-1 text-[11px] ${ORDER_STATUS_STYLES[o.status]}`}>
                           {ORDER_STATUS_LABELS[o.status]}
                         </span>
                       </td>
@@ -688,7 +694,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
             <button
               type="button"
               onClick={openNewProductForm}
-              className="inline-flex min-h-[42px] items-center gap-2 bg-[#B89B62] px-5 text-xs font-semibold text-white hover:bg-[#a38751]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#B89B62] px-5 text-xs font-semibold text-white shadow-[0_8px_22px_-12px_rgba(109,88,68,0.55)] transition-all hover:bg-[#a38751] active:scale-[0.98]"
             >
               <Plus className="h-4 w-4" />
               <span>افزودن کارت جدید</span>
@@ -696,7 +702,10 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
           </div>
 
           {prodFormOpen && (
-            <form onSubmit={handleSaveProduct} className="border border-[#B89B62] bg-[#FFFCF6] p-6 space-y-5">
+            <form
+              onSubmit={handleSaveProduct}
+              className="space-y-5 rounded-3xl border border-[#B89B62]/60 bg-[#FFFCF6] p-6 hirad-card-shadow"
+            >
               <div className="flex items-center justify-between border-b border-[#E8DCC8] pb-3">
                 <h3 className="text-sm font-bold text-[#3B2E23]">
                   {editingProductId ? 'ویرایش مشخصات کارت' : 'ثبت کارت دعوت جدید'}
@@ -704,7 +713,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                 <button
                   type="button"
                   onClick={() => setProdFormOpen(false)}
-                  className="text-xs text-[#6D5844] hover:text-[#3B2E23]"
+                  className="rounded-lg px-2.5 py-1 text-xs text-[#6D5844] hover:bg-[#FFFFFF] hover:text-[#3B2E23]"
                 >
                   انصراف
                 </button>
@@ -718,7 +727,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     required
                     value={prodName}
                     onChange={(e) => setProdName(e.target.value)}
-                    className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                    className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                   />
                 </div>
                 <div>
@@ -729,7 +738,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     value={prodCode}
                     onChange={(e) => setProdCode(e.target.value)}
                     placeholder="HRD-107"
-                    className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
+                    className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
                   />
                 </div>
                 <div>
@@ -740,7 +749,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     min={1000}
                     value={prodPrice}
                     onChange={(e) => setProdPrice(e.target.value)}
-                    className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
+                    className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
                   />
                 </div>
                 <div>
@@ -750,7 +759,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     min={1}
                     value={prodMinOrder}
                     onChange={(e) => setProdMinOrder(e.target.value)}
-                    className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
+                    className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
                   />
                 </div>
               </div>
@@ -761,7 +770,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   <select
                     value={prodShape}
                     onChange={(e) => setProdShape(e.target.value)}
-                    className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                    className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                   >
                     {shapeCats.map((c) => (
                       <option key={c.id} value={c.name}>
@@ -775,7 +784,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   <select
                     value={prodMaterial}
                     onChange={(e) => setProdMaterial(e.target.value)}
-                    className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                    className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                   >
                     {materialCats.map((c) => (
                       <option key={c.id} value={c.name}>
@@ -791,7 +800,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     onChange={(e) =>
                       setProdStockStatus(e.target.value as 'in_stock' | 'made_to_order' | 'out_of_stock')
                     }
-                    className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                    className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                   >
                     <option value="in_stock">موجود</option>
                     <option value="made_to_order">تولید سفارشی</option>
@@ -805,7 +814,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     min={0}
                     value={prodStockCount}
                     onChange={(e) => setProdStockCount(e.target.value)}
-                    className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
+                    className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
                   />
                 </div>
               </div>
@@ -817,7 +826,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     rows={2}
                     value={prodShortDesc}
                     onChange={(e) => setProdShortDesc(e.target.value)}
-                    className="mt-1.5 w-full border border-[#E8DCC8] bg-[#FFFFFF] p-3 text-xs"
+                    className="hirad-soft-input mt-1.5 w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] p-3 text-xs"
                   />
                 </div>
                 <div>
@@ -828,7 +837,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     rows={2}
                     value={prodFeaturesText}
                     onChange={(e) => setProdFeaturesText(e.target.value)}
-                    className="mt-1.5 w-full border border-[#E8DCC8] bg-[#FFFFFF] p-3 text-xs"
+                    className="hirad-soft-input mt-1.5 w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] p-3 text-xs"
                   />
                 </div>
               </div>
@@ -839,7 +848,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   rows={3}
                   value={prodFullDesc}
                   onChange={(e) => setProdFullDesc(e.target.value)}
-                  className="mt-1.5 w-full border border-[#E8DCC8] bg-[#FFFFFF] p-3 text-xs"
+                  className="hirad-soft-input mt-1.5 w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] p-3 text-xs"
                 />
               </div>
 
@@ -847,7 +856,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
               <div>
                 <label className="block text-xs font-semibold text-[#3B2E23]">تصاویر محصول</label>
                 <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 border border-[#B89B62] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#3B2E23] hover:bg-[#F8F3E9]">
+                  <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-[#B89B62] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#3B2E23] transition-colors hover:bg-[#F8F3E9]">
                     <Upload className="h-4 w-4 text-[#B89B62]" />
                     <span>{uploadingImage ? 'در حال آپلود...' : 'آپلود چند تصویر'}</span>
                     <input
@@ -863,7 +872,10 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                 {prodImages.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-3">
                     {prodImages.map((img, i) => (
-                      <div key={i} className="relative h-20 w-24 border border-[#E8DCC8] bg-[#FFFFFF]">
+                      <div
+                        key={i}
+                        className="relative h-20 w-24 overflow-hidden rounded-xl border border-[#E8DCC8] bg-[#FFFFFF]"
+                      >
                         <img
                           src={img}
                           alt={`تصویر ${i + 1}`}
@@ -873,7 +885,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                         <button
                           type="button"
                           onClick={() => setProdImages((prev) => prev.filter((_, idx) => idx !== i))}
-                          className="absolute left-1 top-1 bg-[#3B2E23]/80 px-1.5 py-0.5 text-[10px] text-white"
+                          className="absolute left-1 top-1 rounded-md bg-[#3B2E23]/80 px-1.5 py-0.5 text-[10px] text-white"
                         >
                           حذف
                         </button>
@@ -884,27 +896,30 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
               </div>
 
               <div className="flex flex-wrap gap-6 text-xs text-[#3B2E23]">
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={prodIsActive}
                     onChange={(e) => setProdIsActive(e.target.checked)}
+                    className="accent-[#B89B62]"
                   />
                   <span>نمایش فعال در گالری</span>
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={prodIsFeatured}
                     onChange={(e) => setProdIsFeatured(e.target.checked)}
+                    className="accent-[#B89B62]"
                   />
                   <span>کارت ویژه و محبوب</span>
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={prodIsNew}
                     onChange={(e) => setProdIsNew(e.target.checked)}
+                    className="accent-[#B89B62]"
                   />
                   <span>جزو مدل‌های جدید</span>
                 </label>
@@ -912,7 +927,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
 
               <button
                 type="submit"
-                className="min-h-[42px] bg-[#B89B62] px-7 text-xs font-semibold text-white hover:bg-[#a38751]"
+                className="min-h-[44px] rounded-xl bg-[#B89B62] px-7 text-xs font-semibold text-white shadow-[0_8px_22px_-12px_rgba(109,88,68,0.55)] transition-all hover:bg-[#a38751]"
               >
                 {editingProductId ? 'ذخیره تغییرات کارت' : 'ثبت کارت جدید'}
               </button>
@@ -920,52 +935,52 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
           )}
 
           {/* Products Table */}
-          <div className="overflow-x-auto border border-[#E8DCC8] bg-[#FFFFFF]">
+          <div className="overflow-x-auto rounded-3xl border border-[#E8DCC8] bg-[#FFFFFF] hirad-card-shadow">
             <table className="w-full text-right text-xs">
               <thead>
                 <tr className="border-b border-[#E8DCC8] bg-[#FFFCF6] text-[#6D5844]">
-                  <th className="p-3.5">تصویر</th>
-                  <th className="p-3.5">نام کارت و کد</th>
-                  <th className="p-3.5">شکل / جنس</th>
-                  <th className="p-3.5">قیمت (تومان)</th>
-                  <th className="p-3.5">وضعیت</th>
-                  <th className="p-3.5">عملیات</th>
+                  <th className="p-4">تصویر</th>
+                  <th className="p-4">نام کارت و کد</th>
+                  <th className="p-4">شکل / جنس</th>
+                  <th className="p-4">قیمت (تومان)</th>
+                  <th className="p-4">وضعیت</th>
+                  <th className="p-4">عملیات</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8DCC8]/70">
                 {products.map((p) => (
-                  <tr key={p.id}>
-                    <td className="p-3.5">
+                  <tr key={p.id} className="transition-colors hover:bg-[#FFFCF6]">
+                    <td className="p-4">
                       {p.images[0] && (
                         <img
                           src={p.images[0]}
                           alt={p.name}
                           referrerPolicy="no-referrer"
-                          className="h-12 w-16 border border-[#E8DCC8] object-cover"
+                          className="h-12 w-16 rounded-xl border border-[#E8DCC8] object-cover"
                         />
                       )}
                     </td>
-                    <td className="p-3.5">
+                    <td className="p-4">
                       <p className="font-semibold text-[#3B2E23]">{p.name}</p>
                       <p className="mt-0.5 text-[11px] text-[#6D5844] tabular-nums">{p.code}</p>
                     </td>
-                    <td className="p-3.5 text-[#6D5844]">
+                    <td className="p-4 text-[#6D5844]">
                       {p.shape} · {p.material}
                     </td>
-                    <td className="p-3.5 font-semibold tabular-nums">{formatToman(p.price)}</td>
-                    <td className="p-3.5">
+                    <td className="p-4 font-semibold tabular-nums">{formatToman(p.price)}</td>
+                    <td className="p-4">
                       <span className={p.isActive ? 'text-[#345C45]' : 'text-[#8E3E3B]'}>
                         {p.isActive ? 'فعال' : 'غیرفعال'}
                       </span>
                       {p.isFeatured ? ' · محبوب' : ''}
                     </td>
-                    <td className="p-3.5">
+                    <td className="p-4">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => openEditProductForm(p)}
                           aria-label="ویرایش"
-                          className="border border-[#E8DCC8] p-2 text-[#3B2E23] hover:border-[#B89B62]"
+                          className="rounded-lg border border-[#E8DCC8] p-2 text-[#3B2E23] transition-colors hover:border-[#B89B62] hover:bg-[#FFFCF6]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                         </button>
@@ -973,7 +988,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                           type="button"
                           onClick={() => handleDeleteProduct(p.id)}
                           aria-label="حذف"
-                          className="border border-[#EAD0CF] p-2 text-[#8E3E3B] hover:bg-[#FAF0F0]"
+                          className="rounded-lg border border-[#EAD0CF] p-2 text-[#8E3E3B] transition-colors hover:bg-[#FAF0F0]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -986,13 +1001,13 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
           </div>
 
           {/* Categories Management */}
-          <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6">
+          <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-6 hirad-card-shadow">
             <h3 className="text-sm font-bold text-[#3B2E23]">مدیریت دسته‌بندی‌های شکل و جنس کارت</h3>
             <form onSubmit={handleAddCategory} className="mt-4 flex flex-wrap gap-3">
               <select
                 value={newCatType}
                 onChange={(e) => setNewCatType(e.target.value as 'shape' | 'material')}
-                className="min-h-[40px] border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                className="hirad-soft-input min-h-[42px] rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
               >
                 <option value="material">جنس کارت</option>
                 <option value="shape">شکل کارت</option>
@@ -1002,21 +1017,21 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
                 placeholder="عنوان دسته‌بندی جدید (مثلاً چرم جیر)"
-                className="min-h-[40px] flex-1 min-w-[200px] border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                className="hirad-soft-input min-h-[42px] flex-1 min-w-[200px] rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
               />
               <button
                 type="submit"
-                className="min-h-[40px] bg-[#B89B62] px-5 text-xs font-semibold text-white"
+                className="min-h-[42px] rounded-xl bg-[#B89B62] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#a38751]"
               >
                 افزودن دسته
               </button>
             </form>
 
-            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
               {categories.map((cat) => (
                 <div
                   key={cat.id}
-                  className="flex items-center justify-between border border-[#E8DCC8] bg-[#FFFFFF] px-4 py-3 text-xs"
+                  className="flex items-center justify-between rounded-2xl border border-[#E8DCC8] bg-[#FFFFFF] px-4 py-3 text-xs"
                 >
                   <div>
                     <span className="font-semibold text-[#3B2E23]">{cat.name}</span>
@@ -1027,7 +1042,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   <button
                     type="button"
                     onClick={() => handleDeleteCategory(cat.id)}
-                    className="text-[#8E3E3B] hover:underline"
+                    className="rounded-lg px-2 py-1 text-[#8E3E3B] hover:bg-[#FAF0F0]"
                   >
                     حذف
                   </button>
@@ -1041,7 +1056,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
       {/* TAB 3: ORDERS */}
       {tab === 'orders' && (
         <div className="mt-6 space-y-6">
-          <div className="no-print flex flex-wrap items-end justify-between gap-3 border border-[#E8DCC8] bg-[#FFFCF6] p-4">
+          <div className="no-print flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-[#E8DCC8] bg-[#FFFCF6] p-4 hirad-card-shadow">
             <div className="flex flex-wrap items-end gap-3">
               <div>
                 <label className="block text-[11px] text-[#6D5844]">جستجو</label>
@@ -1052,7 +1067,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                     value={orderSearch}
                     onChange={(e) => setOrderSearch(e.target.value)}
                     placeholder="کد پیگیری، تلفن یا نام"
-                    className="min-h-[38px] border border-[#E8DCC8] bg-[#FFFFFF] pr-8 pl-3 text-xs"
+                    className="hirad-soft-input min-h-[40px] rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] pr-8 pl-3 text-xs"
                   />
                 </div>
               </div>
@@ -1062,7 +1077,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                 <select
                   value={orderStatusFilter}
                   onChange={(e) => setOrderStatusFilter(e.target.value)}
-                  className="mt-1 min-h-[38px] border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1 min-h-[40px] rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 >
                   <option value="all">همه وضعیت‌ها</option>
                   {Object.entries(ORDER_STATUS_LABELS).map(([k, v]) => (
@@ -1079,7 +1094,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="date"
                   value={orderDateFrom}
                   onChange={(e) => setOrderDateFrom(e.target.value)}
-                  className="mt-1 min-h-[38px] border border-[#E8DCC8] bg-[#FFFFFF] px-2.5 text-xs"
+                  className="hirad-soft-input mt-1 min-h-[40px] rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-2.5 text-xs"
                 />
               </div>
 
@@ -1089,7 +1104,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="date"
                   value={orderDateTo}
                   onChange={(e) => setOrderDateTo(e.target.value)}
-                  className="mt-1 min-h-[38px] border border-[#E8DCC8] bg-[#FFFFFF] px-2.5 text-xs"
+                  className="hirad-soft-input mt-1 min-h-[40px] rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-2.5 text-xs"
                 />
               </div>
             </div>
@@ -1097,30 +1112,30 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex min-h-[38px] items-center gap-2 border border-[#B89B62] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#3B2E23] hover:bg-[#B89B62] hover:text-white"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#B89B62] bg-[#FFFFFF] px-4 text-xs font-semibold text-[#3B2E23] transition-all hover:bg-[#B89B62] hover:text-white"
             >
               <Download className="h-4 w-4" />
               <span>خروجی اکسل (CSV)</span>
             </button>
           </div>
 
-          <div className="no-print overflow-x-auto border border-[#E8DCC8] bg-[#FFFFFF]">
+          <div className="no-print overflow-x-auto rounded-3xl border border-[#E8DCC8] bg-[#FFFFFF] hirad-card-shadow">
             <table className="w-full text-right text-xs">
               <thead>
                 <tr className="border-b border-[#E8DCC8] bg-[#FFFCF6] text-[#6D5844]">
-                  <th className="p-3.5">کد پیگیری</th>
-                  <th className="p-3.5">عروس و داماد / تلفن</th>
-                  <th className="p-3.5">کارت و تعداد</th>
-                  <th className="p-3.5">مبلغ تخمینی</th>
-                  <th className="p-3.5">تغییر وضعیت</th>
-                  <th className="p-3.5">عملیات</th>
+                  <th className="p-4">کد پیگیری</th>
+                  <th className="p-4">عروس و داماد / تلفن</th>
+                  <th className="p-4">کارت و تعداد</th>
+                  <th className="p-4">مبلغ تخمینی</th>
+                  <th className="p-4">تغییر وضعیت</th>
+                  <th className="p-4">عملیات</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8DCC8]/70">
                 {orders.map((o) => (
-                  <tr key={o.id}>
-                    <td className="p-3.5 font-bold tabular-nums">{o.trackingCode}</td>
-                    <td className="p-3.5">
+                  <tr key={o.id} className="transition-colors hover:bg-[#FFFCF6]">
+                    <td className="p-4 font-bold tabular-nums">{o.trackingCode}</td>
+                    <td className="p-4">
                       <p className="font-semibold text-[#3B2E23]">
                         {o.groomName} و {o.brideName}
                       </p>
@@ -1128,18 +1143,18 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                         {toPersianDigits(o.customerPhone)}
                       </p>
                     </td>
-                    <td className="p-3.5">
+                    <td className="p-4">
                       <p>{o.productName}</p>
                       <p className="mt-0.5 text-[11px] text-[#6D5844] tabular-nums">
                         {formatPersianNumber(o.quantity)} عدد
                       </p>
                     </td>
-                    <td className="p-3.5 font-semibold tabular-nums">{formatToman(o.totalPrice)}</td>
-                    <td className="p-3.5">
+                    <td className="p-4 font-semibold tabular-nums">{formatToman(o.totalPrice)}</td>
+                    <td className="p-4">
                       <select
                         value={o.status}
                         onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value as OrderStatus)}
-                        className="min-h-[34px] border border-[#E8DCC8] bg-[#FFFCF6] px-2 text-xs"
+                        className="hirad-soft-input min-h-[36px] rounded-xl border border-[#E8DCC8] bg-[#FFFCF6] px-2.5 text-xs"
                       >
                         {Object.entries(ORDER_STATUS_LABELS).map(([k, v]) => (
                           <option key={k} value={k}>
@@ -1148,13 +1163,13 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                         ))}
                       </select>
                     </td>
-                    <td className="p-3.5">
+                    <td className="p-4">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setSelectedOrder(o)}
                           aria-label="جزئیات و چاپ"
-                          className="border border-[#E8DCC8] p-2 text-[#3B2E23] hover:border-[#B89B62]"
+                          className="rounded-lg border border-[#E8DCC8] p-2 text-[#3B2E23] transition-colors hover:border-[#B89B62] hover:bg-[#FFFCF6]"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>
@@ -1162,7 +1177,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                           type="button"
                           onClick={() => handleDeleteOrder(o.id)}
                           aria-label="حذف سفارش"
-                          className="border border-[#EAD0CF] p-2 text-[#8E3E3B] hover:bg-[#FAF0F0]"
+                          className="rounded-lg border border-[#EAD0CF] p-2 text-[#8E3E3B] transition-colors hover:bg-[#FAF0F0]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -1175,7 +1190,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
           </div>
 
           {selectedOrder && (
-            <div className="border border-[#B89B62] bg-[#FFFFFF] p-6">
+            <div className="rounded-3xl border border-[#B89B62]/60 bg-[#FFFFFF] p-6 hirad-card-shadow">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCC8] pb-4">
                 <div>
                   <h3 className="text-base font-bold text-[#3B2E23]">
@@ -1189,7 +1204,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 bg-[#B89B62] px-4 text-xs font-semibold text-white"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#B89B62] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#a38751]"
                   >
                     <Printer className="h-4 w-4" />
                     <span>چاپ برگه سفارش</span>
@@ -1197,7 +1212,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   <button
                     type="button"
                     onClick={() => setSelectedOrder(null)}
-                    className="min-h-[38px] border border-[#E8DCC8] px-4 text-xs text-[#6D5844]"
+                    className="min-h-[40px] rounded-xl border border-[#E8DCC8] px-4 text-xs text-[#6D5844] transition-colors hover:border-[#B89B62] hover:text-[#3B2E23]"
                   >
                     بستن
                   </button>
@@ -1269,33 +1284,33 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                 value={customerSearch}
                 onChange={(e) => setCustomerSearch(e.target.value)}
                 placeholder="جستجو با شماره تلفن یا نام..."
-                className="min-h-[40px] w-64 border border-[#E8DCC8] bg-[#FFFFFF] pr-9 pl-3 text-xs"
+                className="hirad-soft-input min-h-[42px] w-64 rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] pr-9 pl-3 text-xs"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="overflow-x-auto border border-[#E8DCC8] bg-[#FFFFFF] lg:col-span-7">
+            <div className="overflow-x-auto rounded-3xl border border-[#E8DCC8] bg-[#FFFFFF] hirad-card-shadow lg:col-span-7">
               <table className="w-full text-right text-xs">
                 <thead>
                   <tr className="border-b border-[#E8DCC8] bg-[#FFFCF6] text-[#6D5844]">
-                    <th className="p-3.5">شماره همراه</th>
-                    <th className="p-3.5">نام ثبت‌شده</th>
-                    <th className="p-3.5">تعداد سفارش</th>
-                    <th className="p-3.5">تاریخچه</th>
+                    <th className="p-4">شماره همراه</th>
+                    <th className="p-4">نام ثبت‌شده</th>
+                    <th className="p-4">تعداد سفارش</th>
+                    <th className="p-4">تاریخچه</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E8DCC8]/70">
                   {customers.map((c) => (
-                    <tr key={c.id}>
-                      <td className="p-3.5 font-semibold tabular-nums">{toPersianDigits(c.phone)}</td>
-                      <td className="p-3.5">{c.primaryName}</td>
-                      <td className="p-3.5 tabular-nums">{formatPersianNumber(c.orderCount ?? 0)} سفارش</td>
-                      <td className="p-3.5">
+                    <tr key={c.id} className="transition-colors hover:bg-[#FFFCF6]">
+                      <td className="p-4 font-semibold tabular-nums">{toPersianDigits(c.phone)}</td>
+                      <td className="p-4">{c.primaryName}</td>
+                      <td className="p-4 tabular-nums">{formatPersianNumber(c.orderCount ?? 0)} سفارش</td>
+                      <td className="p-4">
                         <button
                           type="button"
                           onClick={() => setSelectedCustomer(c)}
-                          className="text-[#B89B62] hover:underline"
+                          className="font-semibold text-[#B89B62] hover:underline"
                         >
                           مشاهده پرونده
                         </button>
@@ -1306,7 +1321,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
               </table>
             </div>
 
-            <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-5 lg:col-span-5">
+            <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-6 hirad-card-shadow lg:col-span-5">
               {selectedCustomer ? (
                 <div>
                   <h3 className="text-sm font-bold text-[#3B2E23]">{selectedCustomer.primaryName}</h3>
@@ -1316,7 +1331,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   </p>
                   <div className="mt-4 space-y-2.5">
                     {(selectedCustomer.orders ?? []).map((ord) => (
-                      <div key={ord.id} className="border border-[#E8DCC8] bg-[#FFFFFF] p-3 text-xs">
+                      <div key={ord.id} className="rounded-2xl border border-[#E8DCC8] bg-[#FFFFFF] p-3.5 text-xs">
                         <div className="flex justify-between font-semibold">
                           <span className="tabular-nums">{ord.trackingCode}</span>
                           <span>{ORDER_STATUS_LABELS[ord.status]}</span>
@@ -1330,7 +1345,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-[#6D5844]">
+                <p className="text-xs leading-6 text-[#6D5844]">
                   یک مشتری را از جدول انتخاب کنید تا تاریخچه کامل سفارش‌های او نمایش داده شود.
                 </p>
               )}
@@ -1342,7 +1357,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
       {/* TAB 5: SETTINGS */}
       {tab === 'settings' && settings && (
         <form onSubmit={handleSaveSettings} className="mt-6 space-y-6">
-          <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6">
+          <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-6 hirad-card-shadow">
             <h2 className="border-b border-[#E8DCC8] pb-3 text-sm font-bold text-[#3B2E23]">
               اطلاعات عمومی و نمایش گالری
             </h2>
@@ -1353,7 +1368,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.siteName}
                   onChange={(e) => setSettings({ ...settings, siteName: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1362,7 +1377,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.logoText}
                   onChange={(e) => setSettings({ ...settings, logoText: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1371,7 +1386,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.galleryPhone}
                   onChange={(e) => setSettings({ ...settings, galleryPhone: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
                 />
               </div>
               <div className="md:col-span-2">
@@ -1380,7 +1395,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.galleryAddress}
                   onChange={(e) => setSettings({ ...settings, galleryAddress: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1389,7 +1404,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.workingHours}
                   onChange={(e) => setSettings({ ...settings, workingHours: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1399,7 +1414,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   onChange={(e) =>
                     setSettings({ ...settings, gridColumnsDesktop: Number(e.target.value) === 4 ? 4 : 3 })
                   }
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 >
                   <option value={3}>۳ ستون</option>
                   <option value={4}>۴ ستون</option>
@@ -1412,7 +1427,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   onChange={(e) =>
                     setSettings({ ...settings, gridColumnsMobile: Number(e.target.value) === 1 ? 1 : 2 })
                   }
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 >
                   <option value={2}>۲ ستون</option>
                   <option value={1}>۱ ستون</option>
@@ -1421,7 +1436,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
             </div>
           </div>
 
-          <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6">
+          <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-6 hirad-card-shadow">
             <h2 className="border-b border-[#E8DCC8] pb-3 text-sm font-bold text-[#3B2E23]">
               متن‌های صفحه اصلی و شبکه‌های اجتماعی
             </h2>
@@ -1432,7 +1447,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.heroTitle}
                   onChange={(e) => setSettings({ ...settings, heroTitle: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1441,7 +1456,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.heroSubtitle}
                   onChange={(e) => setSettings({ ...settings, heroSubtitle: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1450,7 +1465,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="url"
                   value={settings.instagramUrl}
                   onChange={(e) => setSettings({ ...settings, instagramUrl: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1459,7 +1474,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="url"
                   value={settings.telegramUrl}
                   onChange={(e) => setSettings({ ...settings, telegramUrl: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div className="md:col-span-2">
@@ -1468,13 +1483,13 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   rows={2}
                   value={settings.aboutShort}
                   onChange={(e) => setSettings({ ...settings, aboutShort: e.target.value })}
-                  className="mt-1.5 w-full border border-[#E8DCC8] bg-[#FFFFFF] p-3 text-xs"
+                  className="hirad-soft-input mt-1.5 w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] p-3 text-xs"
                 />
               </div>
             </div>
           </div>
 
-          <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6">
+          <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-6 hirad-card-shadow">
             <h2 className="border-b border-[#E8DCC8] pb-3 text-sm font-bold text-[#3B2E23]">
               تنظیمات ایمیل (SMTP) و سرویس پیامک مدیر
             </h2>
@@ -1486,7 +1501,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   value={settings.adminNotifyEmail}
                   onChange={(e) => setSettings({ ...settings, adminNotifyEmail: e.target.value })}
                   placeholder="hirad.gallery@gmail.com"
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1495,7 +1510,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.smtpHost}
                   onChange={(e) => setSettings({ ...settings, smtpHost: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1504,7 +1519,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="number"
                   value={settings.smtpPort}
                   onChange={(e) => setSettings({ ...settings, smtpPort: Number(e.target.value) })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
                 />
               </div>
               <div>
@@ -1513,7 +1528,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.smtpUser}
                   onChange={(e) => setSettings({ ...settings, smtpUser: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1522,7 +1537,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="password"
                   value={settings.smtpPass}
                   onChange={(e) => setSettings({ ...settings, smtpPass: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1532,7 +1547,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   value={settings.adminNotifyPhone}
                   onChange={(e) => setSettings({ ...settings, adminNotifyPhone: e.target.value })}
                   placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
                 />
               </div>
               <div>
@@ -1545,7 +1560,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                       smsProvider: e.target.value as SiteSettings['smsProvider'],
                     })
                   }
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 >
                   <option value="kavenegar">کاوه‌نگار</option>
                   <option value="smsir">اس‌ام‌اس آی‌آر</option>
@@ -1558,7 +1573,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="password"
                   value={settings.smsApiKey}
                   onChange={(e) => setSettings({ ...settings, smsApiKey: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs"
                 />
               </div>
               <div>
@@ -1567,7 +1582,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
                   type="text"
                   value={settings.smsSenderNumber}
                   onChange={(e) => setSettings({ ...settings, smsSenderNumber: e.target.value })}
-                  className="mt-1.5 min-h-[40px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
+                  className="hirad-soft-input mt-1.5 min-h-[42px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3 text-xs tabular-nums"
                 />
               </div>
             </div>
@@ -1575,7 +1590,7 @@ export function AdminPanel({ onDataUpdated, onToast }: AdminPanelProps) {
 
           <button
             type="submit"
-            className="min-h-[44px] bg-[#B89B62] px-8 text-sm font-semibold text-white hover:bg-[#a38751]"
+            className="min-h-[46px] rounded-xl bg-[#B89B62] px-8 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(109,88,68,0.55)] transition-all hover:bg-[#a38751] active:scale-[0.99]"
           >
             ذخیره تمام تنظیمات
           </button>

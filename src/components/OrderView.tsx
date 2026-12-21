@@ -33,7 +33,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
   if (!product) {
     return (
       <section className="mx-auto max-w-2xl px-5 py-16 text-center">
-        <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-8">
+        <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-10 hirad-card-shadow">
           <h1 className="text-xl font-bold text-[#3B2E23]">هنوز کارتی برای سفارش انتخاب نشده است</h1>
           <p className="mt-3 text-sm text-[#6D5844]">
             ابتدا مدل کارت مورد نظر خود را از گالری انتخاب کرده و روی دکمه ثبت سفارش کلیک کنید.
@@ -41,7 +41,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
           <button
             type="button"
             onClick={() => onNavigate('gallery')}
-            className="mt-6 inline-flex min-h-[44px] items-center gap-2 bg-[#B89B62] px-6 py-2.5 text-sm font-semibold text-white"
+            className="mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#B89B62] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(184,155,98,0.65)]"
           >
             رفتن به گالری کارت‌ها
           </button>
@@ -118,29 +118,29 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="border border-[#B89B62]/60 bg-[#FFFCF6] p-8 text-center md:p-10"
+          className="rounded-3xl border border-[#B89B62]/60 bg-[#FFFCF6] p-8 text-center hirad-card-shadow md:p-10"
         >
           <motion.div
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.1, duration: 0.35 }}
-            className="mx-auto flex h-16 w-16 items-center justify-center border border-[#B89B62] bg-[#F8F3E9] text-[#B89B62]"
+            className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[#B89B62]/60 bg-[#F8F3E9] text-[#B89B62]"
           >
             <CheckCircle2 className="h-9 w-9" />
           </motion.div>
 
-          <h1 className="mt-5 text-2xl font-bold text-[#3B2E23]">ثبت سفارش با موفقیت انجام شد</h1>
+          <h1 className="mt-5 text-2xl font-extrabold text-[#3B2E23]">ثبت سفارش با موفقیت انجام شد</h1>
           <p className="mt-3 text-sm leading-7 text-[#6D5844]">{successMsg}</p>
 
-          <div className="mt-7 border border-[#E8DCC8] bg-[#FFFFFF] p-5 text-right">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8DCC8] pb-3">
+          <div className="mt-7 rounded-2xl border border-[#E8DCC8] bg-[#FFFFFF] p-5 text-right">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8DCC8]/80 pb-3">
               <span className="text-xs text-[#6D5844]">کد پیگیری اختصاصی شما</span>
-              <span className="text-lg font-bold tracking-wider text-[#B89B62] tabular-nums">
+              <span className="text-lg font-extrabold tracking-wider text-[#B89B62] tabular-nums">
                 {createdOrder.trackingCode}
               </span>
             </div>
 
-            <dl className="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+            <dl className="mt-4 grid grid-cols-1 gap-3.5 text-xs sm:grid-cols-2">
               <div className="flex justify-between gap-2 sm:block">
                 <dt className="text-[#6D5844]">مدل کارت</dt>
                 <dd className="mt-0.5 font-semibold text-[#3B2E23]">
@@ -172,14 +172,14 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
             <button
               type="button"
               onClick={() => onNavigate('my-orders')}
-              className="min-h-[44px] bg-[#B89B62] px-6 py-2.5 text-xs font-semibold text-white hover:bg-[#a38751]"
+              className="min-h-[46px] rounded-xl bg-[#B89B62] px-6 py-2.5 text-xs font-semibold text-white shadow-[0_10px_24px_-10px_rgba(184,155,98,0.65)] hover:bg-[#a38751]"
             >
               مشاهده سفارش‌های من
             </button>
             <button
               type="button"
               onClick={() => onNavigate('gallery')}
-              className="min-h-[44px] border border-[#E8DCC8] bg-[#FFFFFF] px-6 py-2.5 text-xs font-semibold text-[#3B2E23] hover:border-[#B89B62]"
+              className="min-h-[46px] rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-6 py-2.5 text-xs font-semibold text-[#3B2E23] hover:border-[#B89B62]"
             >
               بازگشت به گالری
             </button>
@@ -194,7 +194,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
       <button
         type="button"
         onClick={() => onNavigate('gallery')}
-        className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-[#6D5844] hover:text-[#3B2E23]"
+        className="mb-6 inline-flex items-center gap-2 rounded-xl px-2 py-1 text-xs font-medium text-[#6D5844] transition-colors hover:bg-[#FFFCF6] hover:text-[#3B2E23]"
       >
         <ArrowRight className="h-4 w-4" />
         <span>بازگشت به گالری کارت‌ها</span>
@@ -202,13 +202,13 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Order Form */}
-        <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6 md:p-8 lg:col-span-7">
-          <h1 className="text-2xl font-bold text-[#3B2E23]">ثبت سفارش کارت دعوت عروسی</h1>
+        <div className="rounded-3xl border border-[#E8DCC8]/90 bg-[#FFFCF6] p-6 hirad-card-shadow md:p-9 lg:col-span-7">
+          <h1 className="text-2xl font-extrabold text-[#3B2E23]">ثبت سفارش کارت دعوت عروسی</h1>
           <p className="mt-2 text-xs leading-6 text-[#6D5844]">
             لطفاً مشخصات مراسم و تعداد کارت مورد نیاز خود را وارد کنید تا کارشناسان گالری هیراد با شما تماس بگیرند.
           </p>
 
-          <div className="mt-5 flex items-start gap-3 border border-[#E8DCC8] bg-[#F8F3E9] p-4 text-xs leading-6 text-[#6D5844]">
+          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-[#E8DCC8] bg-[#F8F3E9]/85 p-4 text-xs leading-6 text-[#6D5844]">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#B89B62]" />
             <p>
               ثبت سفارش به منزله پرداخت نیست. پرداخت هزینه سفارش به صورت حضوری و پس از هماهنگی با گالری هیراد انجام خواهد شد.
@@ -216,7 +216,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
           </div>
 
           {errorMsg && (
-            <div className="mt-5 border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs font-medium text-[#8E3E3B]">
+            <div className="mt-5 rounded-xl border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs font-medium text-[#8E3E3B]">
               {errorMsg}
             </div>
           )}
@@ -234,7 +234,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                   required
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] tabular-nums focus:border-[#B89B62] focus:outline-none"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] tabular-nums"
                 />
                 <span className="mt-1 block text-[11px] text-[#6D5844] tabular-nums">
                   حداقل سفارش: {formatPersianNumber(product.minOrder)} عدد
@@ -252,7 +252,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                  className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] tabular-nums focus:border-[#B89B62] focus:outline-none"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] tabular-nums"
                 />
               </div>
             </div>
@@ -269,7 +269,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                   value={groomName}
                   onChange={(e) => setGroomName(e.target.value)}
                   placeholder="مثلاً آرش محمدی"
-                  className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] focus:border-[#B89B62] focus:outline-none"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23]"
                 />
               </div>
 
@@ -284,7 +284,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                   value={brideName}
                   onChange={(e) => setBrideName(e.target.value)}
                   placeholder="مثلاً نیلوفر کریمی"
-                  className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] focus:border-[#B89B62] focus:outline-none"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23]"
                 />
               </div>
             </div>
@@ -300,7 +300,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                 value={venue}
                 onChange={(e) => setVenue(e.target.value)}
                 placeholder="نام تالار، باغ یا عمارت و آدرس"
-                className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] focus:border-[#B89B62] focus:outline-none"
+                className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23]"
               />
             </div>
 
@@ -316,7 +316,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                   value={eventDate}
                   onChange={(e) => setEventDate(e.target.value)}
                   placeholder="مثلاً ۱۴۰۵/۰۶/۲۵"
-                  className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] tabular-nums focus:border-[#B89B62] focus:outline-none"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] tabular-nums"
                 />
               </div>
 
@@ -330,7 +330,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                   required
                   value={eventTime}
                   onChange={(e) => setEventTime(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] tabular-nums focus:border-[#B89B62] focus:outline-none"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm text-[#3B2E23] tabular-nums"
                 />
               </div>
             </div>
@@ -345,14 +345,14 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="رنگ روبان یا جزئیات دلخواه چاپ متن دعوت‌نامه..."
-                className="mt-1.5 w-full border border-[#E8DCC8] bg-[#FFFFFF] p-3.5 text-sm text-[#3B2E23] focus:border-[#B89B62] focus:outline-none"
+                className="hirad-soft-input mt-1.5 w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] p-3.5 text-sm text-[#3B2E23]"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="flex min-h-[48px] w-full items-center justify-center bg-[#B89B62] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#a38751] disabled:opacity-60"
+              className="flex min-h-[50px] w-full items-center justify-center rounded-xl bg-[#B89B62] px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(184,155,98,0.65)] transition-all hover:-translate-y-[1px] hover:bg-[#a38751] disabled:opacity-60"
             >
               {submitting ? 'در حال ثبت سفارش...' : 'ثبت نهایی سفارش'}
             </button>
@@ -361,18 +361,18 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
 
         {/* Selected Product Summary */}
         <aside className="lg:col-span-5">
-          <div className="sticky top-24 border border-[#E8DCC8] bg-[#FFFFFF] p-6">
-            <h2 className="border-b border-[#E8DCC8] pb-3 text-sm font-bold text-[#3B2E23]">
+          <div className="sticky top-24 rounded-3xl border border-[#E8DCC8]/90 bg-[#FFFFFF] p-6 hirad-card-shadow">
+            <h2 className="border-b border-[#E8DCC8]/80 pb-3.5 text-sm font-bold text-[#3B2E23]">
               خلاصه کارت انتخاب‌شده
             </h2>
 
-            <div className="mt-4 flex gap-4">
+            <div className="mt-5 flex gap-4">
               {product.images[0] && (
                 <img
                   src={product.images[0]}
                   alt={product.name}
                   referrerPolicy="no-referrer"
-                  className="h-24 w-24 shrink-0 border border-[#E8DCC8] object-cover"
+                  className="h-24 w-28 shrink-0 rounded-xl border border-[#E8DCC8] object-cover"
                 />
               )}
               <div>
@@ -384,7 +384,7 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
               </div>
             </div>
 
-            <dl className="mt-6 space-y-3 border-t border-[#E8DCC8] pt-4 text-sm">
+            <dl className="mt-6 space-y-3 border-t border-[#E8DCC8]/80 pt-5 text-sm">
               <div className="flex items-center justify-between">
                 <dt className="text-[#6D5844]">قیمت واحد</dt>
                 <dd className="font-semibold text-[#3B2E23] tabular-nums">
@@ -397,9 +397,9 @@ export function OrderView({ product, onNavigate, onToast }: OrderViewProps) {
                   {formatPersianNumber(parsedQty)} عدد
                 </dd>
               </div>
-              <div className="flex items-center justify-between border-t border-[#E8DCC8] pt-3 text-base">
+              <div className="flex items-center justify-between border-t border-[#E8DCC8]/80 pt-4 text-base">
                 <dt className="font-bold text-[#3B2E23]">مبلغ کل تخمینی</dt>
-                <dd className="font-bold text-[#B89B62] tabular-nums">
+                <dd className="font-extrabold text-[#B89B62] tabular-nums">
                   {formatToman(estimatedTotal)}
                 </dd>
               </div>

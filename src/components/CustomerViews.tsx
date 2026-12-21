@@ -30,21 +30,23 @@ export function CategoriesView({
   const list = tab === 'shape' ? shapes : materials;
 
   return (
-    <section className="mx-auto max-w-[1280px] px-5 py-12 lg:px-8">
-      <div className="flex flex-col justify-between gap-4 border-b border-[#E8DCC8] pb-6 sm:flex-row sm:items-end">
+    <section className="mx-auto max-w-[1280px] px-5 py-12 lg:px-8 lg:py-16">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#E8DCC8]/80 pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-medium text-[#B89B62]">طبقه‌بندی تخصصی گالری</p>
-          <h1 className="mt-1.5 text-2xl font-bold text-[#3B2E23] md:text-3xl">
+          <p className="text-xs font-semibold text-[#B89B62]">طبقه‌بندی تخصصی گالری</p>
+          <h1 className="mt-1.5 text-2xl font-extrabold text-[#3B2E23] md:text-3xl">
             دسته‌بندی کارت‌های دعوت عروسی
           </h1>
         </div>
 
-        <div className="inline-flex border border-[#E8DCC8] bg-[#FFFCF6] p-1">
+        <div className="inline-flex rounded-2xl border border-[#E8DCC8] bg-[#FFFCF6] p-1.5">
           <button
             type="button"
             onClick={() => setTab('shape')}
-            className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold transition-colors ${
-              tab === 'shape' ? 'bg-[#B89B62] text-white' : 'text-[#6D5844] hover:text-[#3B2E23]'
+            className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-all ${
+              tab === 'shape'
+                ? 'bg-[#B89B62] text-white shadow-[0_6px_16px_-6px_rgba(184,155,98,0.65)]'
+                : 'text-[#6D5844] hover:text-[#3B2E23]'
             }`}
           >
             بر اساس شکل کارت
@@ -52,8 +54,10 @@ export function CategoriesView({
           <button
             type="button"
             onClick={() => setTab('material')}
-            className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold transition-colors ${
-              tab === 'material' ? 'bg-[#B89B62] text-white' : 'text-[#6D5844] hover:text-[#3B2E23]'
+            className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition-all ${
+              tab === 'material'
+                ? 'bg-[#B89B62] text-white shadow-[0_6px_16px_-6px_rgba(184,155,98,0.65)]'
+                : 'text-[#6D5844] hover:text-[#3B2E23]'
             }`}
           >
             بر اساس جنس کارت
@@ -61,7 +65,7 @@ export function CategoriesView({
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="mt-9 grid grid-cols-1 gap-6 md:grid-cols-3">
         {list.map((cat) => {
           const matched = products.filter((p) =>
             tab === 'shape' ? p.shape === cat.name : p.material === cat.name
@@ -72,15 +76,15 @@ export function CategoriesView({
               key={cat.id}
               type="button"
               onClick={() => (tab === 'shape' ? onPickShape(cat.name) : onPickMaterial(cat.name))}
-              className="group flex flex-col border border-[#E8DCC8] bg-[#FFFFFF] text-right transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B89B62]"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[#E8DCC8]/85 bg-[#FFFFFF] p-3 text-right hirad-card-shadow transition-all duration-300 hover:-translate-y-1 hover:border-[#B89B62]"
             >
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[#F8F3E9]">
+              <div className="aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#F8F3E9]">
                 {previewImg ? (
                   <img
                     src={previewImg}
                     alt={cat.name}
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
                   />
                 ) : (
                   <div className="flex h-full items-center justify-center bg-[#F8F3E9] text-sm font-semibold text-[#6D5844]">
@@ -88,17 +92,17 @@ export function CategoriesView({
                   </div>
                 )}
               </div>
-              <div className="flex flex-1 flex-col justify-between p-6">
+              <div className="flex flex-1 flex-col justify-between px-2.5 pb-2 pt-4">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-lg font-bold text-[#3B2E23]">{cat.name}</h2>
+                    <h2 className="text-lg font-extrabold text-[#3B2E23]">{cat.name}</h2>
                     <span className="text-xs text-[#6D5844] tabular-nums">
                       {formatPersianNumber(matched.length)} مدل
                     </span>
                   </div>
-                  <p className="mt-2.5 text-xs leading-6 text-[#6D5844]">{cat.description}</p>
+                  <p className="mt-2 text-xs leading-6 text-[#6D5844]">{cat.description}</p>
                 </div>
-                <span className="mt-5 inline-block text-xs font-semibold text-[#B89B62] group-hover:underline">
+                <span className="mt-4 inline-block text-xs font-semibold text-[#B89B62] group-hover:underline">
                   مشاهده مدل‌های این دسته
                 </span>
               </div>
@@ -145,8 +149,8 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
 
   return (
     <section className="mx-auto max-w-[1100px] px-5 py-12 lg:px-8">
-      <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6 md:p-8">
-        <h1 className="text-2xl font-bold text-[#3B2E23]">سفارش‌های من</h1>
+      <div className="rounded-3xl border border-[#E8DCC8]/90 bg-[#FFFCF6] p-6 hirad-card-shadow md:p-9">
+        <h1 className="text-2xl font-extrabold text-[#3B2E23]">سفارش‌های من</h1>
         <p className="mt-2 text-xs leading-6 text-[#6D5844]">
           برای مشاهده سوابق سفارش‌های خود، شماره تلفن همراه و یکی از کدهای پیگیری دریافتی خود را وارد کنید.
         </p>
@@ -163,7 +167,7 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-              className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+              className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums"
             />
           </div>
 
@@ -178,7 +182,7 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
               value={verificationCode}
               onChange={(e) => setVerificationCode(e.target.value)}
               placeholder="مثلاً HRD-482190"
-              className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+              className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums"
             />
           </div>
 
@@ -186,7 +190,7 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
             <button
               type="submit"
               disabled={loading}
-              className="flex min-h-[44px] w-full items-center justify-center bg-[#B89B62] px-4 text-xs font-semibold text-white hover:bg-[#a38751] disabled:opacity-60"
+              className="flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#B89B62] px-4 text-xs font-semibold text-white shadow-[0_10px_24px_-10px_rgba(184,155,98,0.65)] hover:bg-[#a38751] disabled:opacity-60"
             >
               {loading ? 'در حال بررسی...' : 'مشاهده سوابق'}
             </button>
@@ -194,7 +198,7 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
         </form>
 
         {error && (
-          <div className="mt-4 border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs text-[#8E3E3B]">
+          <div className="mt-4 rounded-xl border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs text-[#8E3E3B]">
             {error}
           </div>
         )}
@@ -211,15 +215,15 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
 
           <div className="grid grid-cols-1 gap-4">
             {orders.map((ord) => (
-              <div key={ord.id} className="border border-[#E8DCC8] bg-[#FFFFFF] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCC8] pb-3.5">
+              <div key={ord.id} className="rounded-2xl border border-[#E8DCC8] bg-[#FFFFFF] p-6 hirad-card-shadow">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCC8]/80 pb-3.5">
                   <div className="flex items-center gap-3 text-xs">
                     <span className="font-bold text-[#3B2E23] tabular-nums">{ord.trackingCode}</span>
-                    <span aria-hidden="true">·</span>
+                    <span aria-hidden="true" className="text-[#B89B62]">·</span>
                     <span className="text-[#6D5844]">ثبت در {formatPersianDate(ord.createdAt)}</span>
                   </div>
                   <span
-                    className={`border px-3 py-1 text-xs font-semibold ${ORDER_STATUS_STYLES[ord.status]}`}
+                    className={`rounded-lg border px-3 py-1 text-xs font-semibold ${ORDER_STATUS_STYLES[ord.status]}`}
                   >
                     {ORDER_STATUS_LABELS[ord.status]}
                   </span>
@@ -250,7 +254,7 @@ export function MyOrdersView({ onNavigate }: { onNavigate: (r: AppRoute) => void
                   </div>
                   <div>
                     <span className="block text-[#6D5844]">مبلغ تخمینی</span>
-                    <span className="mt-1 block font-bold text-[#B89B62] tabular-nums">
+                    <span className="mt-1 block font-extrabold text-[#B89B62] tabular-nums">
                       {formatToman(ord.totalPrice)}
                     </span>
                   </div>
@@ -316,8 +320,8 @@ export function TrackingView() {
 
   return (
     <section className="mx-auto max-w-3xl px-5 py-12 lg:px-8">
-      <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6 md:p-8">
-        <h1 className="text-2xl font-bold text-[#3B2E23]">پیگیری وضعیت سفارش</h1>
+      <div className="rounded-3xl border border-[#E8DCC8]/90 bg-[#FFFCF6] p-6 hirad-card-shadow md:p-9">
+        <h1 className="text-2xl font-extrabold text-[#3B2E23]">پیگیری وضعیت سفارش</h1>
         <p className="mt-2 text-xs leading-6 text-[#6D5844]">
           کد پیگیری اختصاصی و شماره تلفن همراه ثبت‌شده در سفارش را وارد کنید.
         </p>
@@ -334,7 +338,7 @@ export function TrackingView() {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="HRD-482190"
-              className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+              className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums"
             />
           </div>
           <div className="sm:col-span-5">
@@ -348,14 +352,14 @@ export function TrackingView() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-              className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+              className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums"
             />
           </div>
           <div className="flex items-end sm:col-span-2">
             <button
               type="submit"
               disabled={loading}
-              className="flex min-h-[44px] w-full items-center justify-center gap-1.5 bg-[#B89B62] px-4 text-xs font-semibold text-white hover:bg-[#a38751]"
+              className="flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#B89B62] px-4 text-xs font-semibold text-white shadow-[0_10px_24px_-10px_rgba(184,155,98,0.65)] hover:bg-[#a38751]"
             >
               <Search className="h-4 w-4" />
               <span>{loading ? '...' : 'بررسی'}</span>
@@ -364,26 +368,26 @@ export function TrackingView() {
         </form>
 
         {error && (
-          <div className="mt-4 border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs text-[#8E3E3B]">
+          <div className="mt-4 rounded-xl border border-[#EAD0CF] bg-[#FAF0F0] p-3.5 text-xs text-[#8E3E3B]">
             {error}
           </div>
         )}
       </div>
 
       {order && (
-        <div className="mt-8 border border-[#E8DCC8] bg-[#FFFFFF] p-6 md:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCC8] pb-4">
+        <div className="mt-8 rounded-3xl border border-[#E8DCC8] bg-[#FFFFFF] p-6 hirad-card-shadow md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DCC8]/80 pb-4">
             <div>
               <span className="text-xs text-[#6D5844]">کد پیگیری</span>
-              <h2 className="text-lg font-bold text-[#3B2E23] tabular-nums">{order.trackingCode}</h2>
+              <h2 className="text-lg font-extrabold text-[#3B2E23] tabular-nums">{order.trackingCode}</h2>
             </div>
-            <span className={`border px-3.5 py-1.5 text-xs font-semibold ${ORDER_STATUS_STYLES[order.status]}`}>
+            <span className={`rounded-lg border px-3.5 py-1.5 text-xs font-semibold ${ORDER_STATUS_STYLES[order.status]}`}>
               {ORDER_STATUS_LABELS[order.status]}
             </span>
           </div>
 
           {order.status === 'cancelled' ? (
-            <div className="mt-6 border border-[#EAD0CF] bg-[#FAF0F0] p-4 text-xs text-[#8E3E3B]">
+            <div className="mt-6 rounded-xl border border-[#EAD0CF] bg-[#FAF0F0] p-4 text-xs text-[#8E3E3B]">
               این سفارش لغو شده است. برای هماهنگی مجدد می‌توانید با گالری تماس بگیرید.
             </div>
           ) : (
@@ -393,14 +397,14 @@ export function TrackingView() {
                 return (
                   <div
                     key={step.key}
-                    className={`flex items-center gap-2.5 border p-3 sm:flex-col sm:text-center ${
+                    className={`flex items-center gap-2.5 rounded-2xl border p-3.5 sm:flex-col sm:text-center ${
                       completed
                         ? 'border-[#B89B62] bg-[#F8F3E9]'
                         : 'border-[#E8DCC8] bg-[#FFFCF6] opacity-60'
                     }`}
                   >
                     <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center text-xs font-bold ${
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                         completed ? 'bg-[#B89B62] text-white' : 'border border-[#E8DCC8] text-[#6D5844]'
                       }`}
                     >
@@ -413,7 +417,7 @@ export function TrackingView() {
             </div>
           )}
 
-          <dl className="mt-7 grid grid-cols-1 gap-4 border-t border-[#E8DCC8] pt-5 text-xs sm:grid-cols-2">
+          <dl className="mt-7 grid grid-cols-1 gap-4 border-t border-[#E8DCC8]/80 pt-5 text-xs sm:grid-cols-2">
             <div>
               <dt className="text-[#6D5844]">مدل کارت انتخابی</dt>
               <dd className="mt-1 font-semibold text-[#3B2E23]">
@@ -454,25 +458,25 @@ export function AboutView({
 }) {
   return (
     <section className="mx-auto max-w-[1160px] px-5 py-12 lg:px-8 lg:py-16">
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <p className="text-xs font-medium text-[#B89B62]">داستان گالری کارت دعوت عروسی هیراد</p>
-          <h1 className="mt-2 text-3xl font-bold leading-snug text-[#3B2E23]">
+          <p className="text-xs font-semibold text-[#B89B62]">داستان گالری کارت دعوت عروسی هیراد</p>
+          <h1 className="mt-2.5 text-3xl font-extrabold leading-snug text-[#3B2E23]">
             هنر، اصالت و ظرافت در نخستین یادگار جشن شما
           </h1>
           <p className="mt-5 text-sm leading-8 text-[#6D5844]">{settings.aboutFull}</p>
 
-          <div className="mt-8 grid grid-cols-3 gap-4 border-y border-[#E8DCC8] py-5 text-center">
+          <div className="mt-8 grid grid-cols-3 gap-4 rounded-2xl border border-[#E8DCC8] bg-[#FFFCF6] py-5 text-center hirad-card-shadow">
             <div>
-              <p className="text-xl font-bold text-[#3B2E23] tabular-nums">۱۲+</p>
+              <p className="text-xl font-extrabold text-[#3B2E23] tabular-nums">۱۲+</p>
               <p className="mt-1 text-xs text-[#6D5844]">سال تجربه طراحی</p>
             </div>
-            <div>
-              <p className="text-xl font-bold text-[#3B2E23] tabular-nums">۱۰۰٪</p>
+            <div className="border-x border-[#E8DCC8]">
+              <p className="text-xl font-extrabold text-[#3B2E23] tabular-nums">۱۰۰٪</p>
               <p className="mt-1 text-xs text-[#6D5844]">کاغذ و مخمل ممتاز</p>
             </div>
             <div>
-              <p className="text-xl font-bold text-[#3B2E23] tabular-nums">حضوری</p>
+              <p className="text-xl font-extrabold text-[#3B2E23] tabular-nums">حضوری</p>
               <p className="mt-1 text-xs text-[#6D5844]">مشاوره و تسویه</p>
             </div>
           </div>
@@ -480,19 +484,21 @@ export function AboutView({
           <button
             type="button"
             onClick={() => onNavigate('gallery')}
-            className="mt-8 inline-flex min-h-[44px] items-center bg-[#B89B62] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[#a38751]"
+            className="mt-8 inline-flex min-h-[48px] items-center rounded-xl bg-[#B89B62] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(184,155,98,0.65)] hover:bg-[#a38751]"
           >
             مشاهده کلکسیون کارت‌ها
           </button>
         </div>
 
         <div className="lg:col-span-6">
-          <img
-            src="/src/assets/images/hero_hirad_wedding_suite_1796808585828.jpg"
-            alt="گالری کارت دعوت عروسی هیراد"
-            referrerPolicy="no-referrer"
-            className="aspect-[4/3] w-full border border-[#E8DCC8] object-cover"
-          />
+          <div className="overflow-hidden rounded-3xl border border-[#E8DCC8] bg-[#FFFFFF] p-2.5 hirad-card-shadow">
+            <img
+              src="/src/assets/images/hero_hirad_wedding_suite_1796808585828.jpg"
+              alt="گالری کارت دعوت عروسی هیراد"
+              referrerPolicy="no-referrer"
+              className="aspect-[4/3] w-full rounded-2xl object-cover"
+            />
+          </div>
         </div>
       </div>
     </section>
@@ -541,13 +547,13 @@ export function ContactView({
     <section className="mx-auto max-w-[1160px] px-5 py-12 lg:px-8">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-5">
-          <p className="text-xs font-medium text-[#B89B62]">ارتباط مستقیم با گالری</p>
-          <h1 className="text-2xl font-bold text-[#3B2E23] md:text-3xl">تماس با گالری هیراد</h1>
+          <p className="text-xs font-semibold text-[#B89B62]">ارتباط مستقیم با گالری</p>
+          <h1 className="text-2xl font-extrabold text-[#3B2E23] md:text-3xl">تماس با گالری هیراد</h1>
           <p className="text-sm leading-7 text-[#6D5844]">
             برای دریافت مشاوره انتخاب کارت، مشاهده نمونه‌های فیزیکی و هماهنگی حضوری با ما در ارتباط باشید.
           </p>
 
-          <div className="space-y-4 border border-[#E8DCC8] bg-[#FFFCF6] p-6 text-sm text-[#3B2E23]">
+          <div className="space-y-4 rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-6 text-sm text-[#3B2E23] hirad-card-shadow">
             <div className="flex items-start gap-3">
               <Phone className="mt-1 h-4 w-4 shrink-0 text-[#B89B62]" />
               <div>
@@ -581,10 +587,10 @@ export function ContactView({
           </div>
         </div>
 
-        <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-6 md:p-8 lg:col-span-7">
+        <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-6 hirad-card-shadow md:p-9 lg:col-span-7">
           <h2 className="text-lg font-bold text-[#3B2E23]">ارسال پیام و درخواست مشاوره</h2>
           {sent ? (
-            <div className="mt-6 border border-[#C6E1D1] bg-[#EAF4EE] p-5 text-sm text-[#345C45]">
+            <div className="mt-6 rounded-2xl border border-[#C6E1D1] bg-[#EAF4EE] p-5 text-sm text-[#345C45]">
               پیام شما با موفقیت ثبت شد. کارشناسان گالری هیراد در اولین فرصت با شما تماس می‌گیرند.
             </div>
           ) : (
@@ -600,7 +606,7 @@ export function ContactView({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm focus:border-[#B89B62] focus:outline-none"
+                    className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm"
                   />
                 </div>
                 <div>
@@ -614,7 +620,7 @@ export function ContactView({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                    className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums focus:border-[#B89B62] focus:outline-none"
+                    className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm tabular-nums"
                   />
                 </div>
               </div>
@@ -629,7 +635,7 @@ export function ContactView({
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="مشاوره سفارش کارت دعوت عروسی"
-                  className="mt-1.5 min-h-[44px] w-full border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm focus:border-[#B89B62] focus:outline-none"
+                  className="hirad-soft-input mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-3.5 text-sm"
                 />
               </div>
 
@@ -643,14 +649,14 @@ export function ContactView({
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="mt-1.5 w-full border border-[#E8DCC8] bg-[#FFFFFF] p-3.5 text-sm focus:border-[#B89B62] focus:outline-none"
+                  className="hirad-soft-input mt-1.5 w-full rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] p-3.5 text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[44px] items-center gap-2 bg-[#B89B62] px-7 py-2.5 text-sm font-semibold text-white hover:bg-[#a38751] disabled:opacity-60"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#B89B62] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(184,155,98,0.65)] hover:bg-[#a38751] disabled:opacity-60"
               >
                 <Send className="h-4 w-4" />
                 <span>{submitting ? 'در حال ارسال...' : 'ارسال پیام'}</span>
@@ -666,9 +672,9 @@ export function ContactView({
 export function NotFoundView({ onNavigate }: { onNavigate: (r: AppRoute) => void }) {
   return (
     <section className="mx-auto max-w-xl px-5 py-20 text-center">
-      <div className="border border-[#E8DCC8] bg-[#FFFCF6] p-10">
-        <p className="text-5xl font-bold text-[#B89B62] tabular-nums">۴۰۴</p>
-        <h1 className="mt-4 text-2xl font-bold text-[#3B2E23]">صفحه مورد نظر یافت نشد</h1>
+      <div className="rounded-3xl border border-[#E8DCC8] bg-[#FFFCF6] p-10 hirad-card-shadow">
+        <p className="text-5xl font-extrabold text-[#B89B62] tabular-nums">۴۰۴</p>
+        <h1 className="mt-4 text-2xl font-extrabold text-[#3B2E23]">صفحه مورد نظر یافت نشد</h1>
         <p className="mt-3 text-sm leading-7 text-[#6D5844]">
           ممکن است نشانی صفحه تغییر کرده باشد یا کارت مورد نظر در دسترس نباشد.
         </p>
@@ -676,14 +682,14 @@ export function NotFoundView({ onNavigate }: { onNavigate: (r: AppRoute) => void
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="min-h-[44px] bg-[#B89B62] px-6 py-2.5 text-xs font-semibold text-white"
+            className="min-h-[46px] rounded-xl bg-[#B89B62] px-6 py-2.5 text-xs font-semibold text-white shadow-[0_10px_24px_-10px_rgba(184,155,98,0.65)]"
           >
             بازگشت به صفحه اصلی
           </button>
           <button
             type="button"
             onClick={() => onNavigate('gallery')}
-            className="min-h-[44px] border border-[#E8DCC8] bg-[#FFFFFF] px-6 py-2.5 text-xs font-semibold text-[#3B2E23]"
+            className="min-h-[46px] rounded-xl border border-[#E8DCC8] bg-[#FFFFFF] px-6 py-2.5 text-xs font-semibold text-[#3B2E23]"
           >
             مشاهده گالری کارت‌ها
           </button>

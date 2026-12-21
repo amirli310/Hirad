@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import type { Product } from '../types.ts';
 import { formatPersianNumber, formatToman, getStockLabel } from '../utils/format.ts';
@@ -12,11 +13,11 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
   const primaryImage = product.images[0];
 
   return (
-    <article className="group flex flex-col border border-[#E8DCC8] bg-[#FFFFFF] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B89B62]/70 hover:shadow-[0_12px_30px_-14px_rgba(109,88,68,0.22)]">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E8DCC8]/80 bg-[#FFFFFF] p-3 hirad-card-shadow transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[#B89B62]/60 hover:shadow-[0_24px_48px_-22px_rgba(109,88,68,0.28)]">
       <button
         type="button"
         onClick={() => onSelect(product)}
-        className="relative aspect-[4/3] w-full overflow-hidden bg-[#F8F3E9] text-right focus-visible:outline-2 focus-visible:outline-[#B89B62]"
+        className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F8F3E9] text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B89B62]"
       >
         {primaryImage && !imgFailed ? (
           <img
@@ -25,7 +26,7 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#F8F3E9] to-[#E8DCC8] p-6 text-center">
@@ -35,34 +36,34 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
         )}
       </button>
 
-      <div className="flex flex-1 flex-col justify-between p-5">
+      <div className="flex flex-1 flex-col justify-between px-2.5 pb-2 pt-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[#6D5844]">
+          <div className="flex items-center gap-2 text-[11px] font-medium text-[#6D5844]">
             <span>{product.material}</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-[#B89B62]">·</span>
             <span>{product.shape}</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-[#B89B62]">·</span>
             <span className="tabular-nums">{product.code}</span>
           </div>
 
-          <h3 className="mt-2 text-base font-semibold text-[#3B2E23]">
+          <h3 className="mt-2 text-base font-bold text-[#3B2E23]">
             <button
               type="button"
               onClick={() => onSelect(product)}
-              className="text-right transition-colors hover:text-[#B89B62]"
+              className="text-right transition-colors duration-150 hover:text-[#B89B62]"
             >
               {product.name}
             </button>
           </h3>
 
-          <p className="mt-2 line-clamp-2 text-xs leading-6 text-[#6D5844]">
+          <p className="mt-1.5 line-clamp-2 text-xs leading-6 text-[#6D5844]">
             {product.shortDescription}
           </p>
         </div>
 
-        <div className="mt-5 flex items-end justify-between gap-3 border-t border-[#E8DCC8]/70 pt-4">
+        <div className="mt-5 flex items-end justify-between gap-3 border-t border-[#E8DCC8]/70 pt-3.5">
           <div>
-            <p className="text-sm font-bold text-[#3B2E23] tabular-nums">
+            <p className="text-sm font-extrabold text-[#3B2E23] tabular-nums">
               {formatToman(product.price)}
             </p>
             <p className="mt-0.5 text-[11px] text-[#6D5844] tabular-nums">
@@ -73,9 +74,10 @@ export function ProductCard({ product, onSelect }: ProductCardProps) {
           <button
             type="button"
             onClick={() => onSelect(product)}
-            className="shrink-0 border border-[#E8DCC8] bg-[#FFFCF6] px-3.5 py-2 text-xs font-medium text-[#3B2E23] whitespace-nowrap transition-colors duration-150 hover:border-[#B89B62] hover:bg-[#B89B62] hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#E8DCC8] bg-[#FFFCF6] px-3.5 py-2 text-xs font-semibold text-[#3B2E23] whitespace-nowrap transition-all duration-200 group-hover:border-[#B89B62] group-hover:bg-[#B89B62] group-hover:text-white"
           >
-            مشاهده جزئیات
+            <span>جزئیات</span>
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" />
           </button>
         </div>
       </div>

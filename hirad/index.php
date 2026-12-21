@@ -27,6 +27,20 @@ require __DIR__ . '/includes/header.php';
       <img src="assets/images/hero_hirad_wedding_suite_1796808585828.jpg" alt="کارت دعوت عروسی گالری هیراد" loading="eager">
     </div>
   </div>
+  <div class="container hero-highlights">
+    <div class="hero-highlight-item">
+      <strong>کاغذ کتان و مخمل ممتاز</strong>
+      <span>انتخاب متریال دست‌چین با چاپ و برش دقیق</span>
+    </div>
+    <div class="hero-highlight-item">
+      <strong>طلاکوب مات و مهر موم</strong>
+      <span>جزئیات ظریف و اختصاصی برای آغاز زندگی مشترک</span>
+    </div>
+    <div class="hero-highlight-item">
+      <strong>سفارش ساده، پرداخت حضوری</strong>
+      <span>ثبت آنلاین سفارش و هماهنگی نهایی در گالری هیراد</span>
+    </div>
+  </div>
 </section>
 
 <section class="container section-block">
