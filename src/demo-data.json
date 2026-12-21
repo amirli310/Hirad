@@ -1,0 +1,236 @@
+{
+  "settings": {
+    "siteName": "گالری کارت دعوت عروسی هیراد",
+    "logoText": "هیراد",
+    "logoUrl": "",
+    "galleryPhone": "۰۲۱-۲۲۴۵۸۹۱۰",
+    "galleryAddress": "تهران، خیابان فرشته، مجتمع تجاری سام سنتر، طبقه دوم، واحد ۲۰۴",
+    "workingHours": "همه‌روزه از ساعت ۱۰:۰۰ تا ۲۰:۳۰",
+    "heroTitle": "زیبایی آغاز یک زندگی مشترک",
+    "heroSubtitle": "انتخابی خاص برای خاص‌ترین روز زندگی شما",
+    "heroCtaText": "مشاهده گالری کارت‌ها",
+    "aboutShort": "گالری کارت دعوت عروسی هیراد با الهام از هنر اصیل ایرانی، مجموعه‌ای کم‌نظیر از کارت‌های مخملی، کتان دست‌ساز و چندلایه را طراحی و تولید می‌کند.",
+    "aboutFull": "طراحی و تولید اختصاصی کارت‌های دعوت عروسی.",
+    "gridColumnsDesktop": 3,
+    "gridColumnsMobile": 2,
+    "instagramUrl": "https://instagram.com/hirad.cards",
+    "telegramUrl": "https://t.me/hirad_cards",
+    "whatsappNumber": "",
+    "adminNotifyPhone": "",
+    "adminNotifyEmail": "",
+    "smtpHost": "",
+    "smtpPort": 587,
+    "smtpUser": "",
+    "smtpPass": "",
+    "smtpSecure": false,
+    "smsProvider": "kavenegar",
+    "smsApiKey": "",
+    "smsSenderNumber": "",
+    "smsPatternCode": ""
+  },
+  "categories": [
+    {
+      "id": 1,
+      "type": "shape",
+      "slug": "square",
+      "name": "مربعی",
+      "description": "کارت‌های متقارن و کلاسیک",
+      "sortOrder": 1
+    },
+    {
+      "id": 2,
+      "type": "shape",
+      "slug": "horizontal",
+      "name": "افقی",
+      "description": "طراحی کشیده و مدرن",
+      "sortOrder": 2
+    },
+    {
+      "id": 3,
+      "type": "shape",
+      "slug": "vertical",
+      "name": "عمودی",
+      "description": "فرم اصیل و تشریفاتی",
+      "sortOrder": 3
+    },
+    {
+      "id": 4,
+      "type": "material",
+      "slug": "velvet",
+      "name": "مخملی",
+      "description": "روکش مخمل لطیف",
+      "sortOrder": 1
+    },
+    {
+      "id": 5,
+      "type": "material",
+      "slug": "single-paper",
+      "name": "کاغذی تک‌لایه",
+      "description": "مقوای کتان یا صدفی",
+      "sortOrder": 2
+    },
+    {
+      "id": 6,
+      "type": "material",
+      "slug": "multi-paper",
+      "name": "کاغذی چندلایه",
+      "description": "ساختار چندلایه",
+      "sortOrder": 3
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "مجموعه مخملی آوا و مهر",
+      "code": "HRD-101",
+      "price": 85000,
+      "shape": "عمودی",
+      "material": "مخملی",
+      "shortDescription": "کارت دعوت عمودی با روکش مخمل بژ و قاب هندسی طلاکوب",
+      "fullDescription": "مدل آوا و مهر با ترکیب مخمل لطیف و کاغذ کتان کرم روشن تولید می‌شود.",
+      "features": [
+        "مقوای کتان ۳۵۰ گرم",
+        "روکش مخمل لطیف",
+        "طلاکوب برجسته",
+        "پاکت هم‌رنگ و مهر موم"
+      ],
+      "minOrder": 50,
+      "stockStatus": "in_stock",
+      "stockCount": 450,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": true,
+      "images": [
+        "/Hirad/src/assets/images/card_velvet_gold_arch_1796808585589.jpg",
+        "/Hirad/src/assets/images/hero_hirad_wedding_suite_1796808585828.jpg"
+      ],
+      "createdAt": "2026-12-21T00:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "name": "کارت کتان دست‌ساز زرین‌نقش",
+      "code": "HRD-102",
+      "price": 68000,
+      "shape": "مربعی",
+      "material": "کاغذی تک‌لایه",
+      "shortDescription": "کاغذ کتان دست‌ساز لبه دکلد با نقوش طلایی ظریف",
+      "fullDescription": "طراحی مربعی زرین‌نقش بر پایه کاغذ کتان ۱۰۰٪ پنبه خلق شده است.",
+      "features": [
+        "کاغذ کتان پنبه ۴۰۰ گرم",
+        "چاپ گود و برجسته",
+        "حاشیه طلاکوب",
+        "پاکت مربع دست‌ساز"
+      ],
+      "minOrder": 50,
+      "stockStatus": "in_stock",
+      "stockCount": 600,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": true,
+      "images": [
+        "/Hirad/src/assets/images/card_square_cotton_foil_1796808585828.jpg"
+      ],
+      "createdAt": "2026-12-20T00:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "name": "مدل چندلایه مهتاب و ابریشم",
+      "code": "HRD-103",
+      "price": 92000,
+      "shape": "افقی",
+      "material": "کاغذی چندلایه",
+      "shortDescription": "ترکیب کاغذ شنی چندلایه، کاغذ پوستی و روبان ابریشمی",
+      "fullDescription": "مدل مهتاب و ابریشم با ساختار سه لایه و فرم افقی مدرن طراحی شده است.",
+      "features": [
+        "ساختار سه‌لایه",
+        "جلد کاغذ پوستی مات",
+        "روبان ابریشمی طلایی"
+      ],
+      "minOrder": 40,
+      "stockStatus": "in_stock",
+      "stockCount": 320,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "images": [
+        "/Hirad/src/assets/images/card_horizontal_layered_vellum_1796808586229.jpg"
+      ],
+      "createdAt": "2026-12-19T00:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "name": "کارت سلطنتی عاج و برگ طلا",
+      "code": "HRD-104",
+      "price": 78000,
+      "shape": "عمودی",
+      "material": "کاغذی تک‌لایه",
+      "shortDescription": "کارت عمودی صدفی شیری با حاشیه برگ‌های طلاکوب",
+      "fullDescription": "کارت عاج و برگ طلا با الهام از باغ‌های ایرانی طراحی شده است.",
+      "features": [
+        "مقوای صدفی ممتاز",
+        "حاشیه برگ و گل طلاکوب",
+        "مهر موم برنجی"
+      ],
+      "minOrder": 50,
+      "stockStatus": "in_stock",
+      "stockCount": 500,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "images": [
+        "/Hirad/src/assets/images/card_vertical_royal_ivory_1796808587501.jpg"
+      ],
+      "createdAt": "2026-12-18T00:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "name": "ست پاکت‌دار تشریفاتی ارغوان",
+      "code": "HRD-105",
+      "price": 115000,
+      "shape": "عمودی",
+      "material": "کاغذی چندلایه",
+      "shortDescription": "فولدر جیبی چندکارت با نشان مونوگرام طلاکوب",
+      "fullDescription": "مجموعه تشریفاتی ارغوان بسته‌ای چندکارت درون پاکت جیبی بژ گرم است.",
+      "features": [
+        "۳ کارت مکمل",
+        "کمربند مونوگرام",
+        "سفارشی‌سازی رنگ روبان"
+      ],
+      "minOrder": 30,
+      "stockStatus": "made_to_order",
+      "stockCount": 150,
+      "isActive": true,
+      "isFeatured": true,
+      "isNew": false,
+      "images": [
+        "/Hirad/src/assets/images/card_pocket_keepsake_beige_1796808587114.jpg"
+      ],
+      "createdAt": "2026-12-17T00:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "name": "مجموعه کلاسیک یاسمین",
+      "code": "HRD-106",
+      "price": 98000,
+      "shape": "افقی",
+      "material": "مخملی",
+      "shortDescription": "کارت افقی کرم با نوار مخملی شامپاینی و پاکت طلایی",
+      "fullDescription": "مجموعه کلاسیک یاسمین با ترکیب مخمل شامپاینی و کاغذ کتان طراحی شده است.",
+      "features": [
+        "نوار مخمل شامپاینی",
+        "پاکت با آستر طلایی مات",
+        "کاغذ کتان ضخیم"
+      ],
+      "minOrder": 50,
+      "stockStatus": "in_stock",
+      "stockCount": 280,
+      "isActive": true,
+      "isFeatured": false,
+      "isNew": true,
+      "images": [
+        "/Hirad/src/assets/images/hero_hirad_wedding_suite_1796808585828.jpg"
+      ],
+      "createdAt": "2026-12-16T00:00:00.000Z"
+    }
+  ]
+}
